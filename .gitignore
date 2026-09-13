@@ -1,0 +1,17 @@
+# Éditeurs et système
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Dépendances et builds (voir aussi carnet/.gitignore)
+node_modules/
+dist/
+dist-ssr/
+
+# Fichiers locaux et secrets — jamais dans le dépôt
+*.local
+*.local.*
+.env
+.env.local

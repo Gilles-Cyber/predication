@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Carnet de prédication</title>
+<meta name="description" content="Carnet personnel pour noter ses heures de prédication, ses sorties et les personnes rencontrées." />
+<meta name="theme-color" content="#2f6f62" />
+<link rel="icon" href="icone.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3.5 10.8 12 4l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-personnes" viewBox="0 0 24 24"><path d="M15.5 20.5v-1.7a3.8 3.8 0 0 0-3.8-3.8H6.3a3.8 3.8 0 0 0-3.8 3.8v1.7"/><circle cx="9" cy="7.5" r="3.6"/><path d="M21.5 20.5v-1.7a3.8 3.8 0 0 0-2.9-3.7M16 4a3.8 3.8 0 0 1 0 7.3"/></symbol>
+  <symbol id="i-rapport" viewBox="0 0 24 24"><path d="M6 2.5h7.5L18.5 7.5V21a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M13.5 2.5v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15.5" cy="12" r="2"/><circle cx="7.5" cy="17" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20.5h4L20.5 8 16.5 4 4 16.5z"/><path d="M14.5 6 18.5 10"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V3.5h5v3M6.5 6.5l1 14h9l1-14"/></symbol>
+  <symbol id="i-copie" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5H5.5a2 2 0 0 0-2 2v10"/></symbol>
+  <symbol id="i-imprimer" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><path d="M5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v6H17v4.5H7V16H3.5v-6A1.5 1.5 0 0 1 5 8.5z"/></symbol>
+  <symbol id="i-fleche-g" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-fleche-d" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5z"/><path d="M13.7 19a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M20 12H4.5M10.5 6 4.5 12l6 6"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 7.5C10.5 5.8 8.3 5 5.5 5H3v13h2.5c2.8 0 5 .8 6.5 2.5 1.5-1.7 3.7-2.5 6.5-2.5H21V5h-2.5C15.7 5 13.5 5.8 12 7.5z"/><path d="M12 7.5v13"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+
+<div class="app">
+
+  <nav class="rail" aria-label="Navigation principale">
+    <div class="rail-titre">
+      <svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg>
+      <span>Mon carnet</span>
+    </div>
+    <button class="rail-lien" data-action="nav" data-vue="accueil" aria-current="page">
+      <svg class="ico" aria-hidden="true"><use href="#i-accueil"/></svg><span>Accueil</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="journal">
+      <svg class="ico" aria-hidden="true"><use href="#i-journal"/></svg><span>Journal</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="personnes">
+      <svg class="ico" aria-hidden="true"><use href="#i-personnes"/></svg><span>Personnes</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="rapport">
+      <svg class="ico" aria-hidden="true"><use href="#i-rapport"/></svg><span>Rapport</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="reglages">
+      <svg class="ico" aria-hidden="true"><use href="#i-reglages"/></svg><span>Réglages</span>
+    </button>
+    <div class="rail-pied no-print">Tout reste sur cet appareil.</div>
+  </nav>
+
+  <div class="contenu">
+    <header class="topbar no-print">
+      <div class="topbar-txt">
+        <p class="topbar-sur" id="topbar-sur">Bienvenue</p>
+        <h1 class="topbar-titre" id="topbar-titre">Accueil</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="chrono-pilule" id="chrono-pilule" data-action="nav" data-vue="accueil" hidden>
+          <span class="point"></span><span id="chrono-tic">0 min</span>
+        </button>
+        <button class="btn btn-fantome btn-icone" data-action="theme" title="Changer le thème" aria-label="Changer le thème">
+          <svg class="ico" aria-hidden="true"><use href="#i-soleil"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="principal">
+      <section class="vue" id="vue-accueil"></section>
+      <section class="vue" id="vue-journal" hidden></section>
+      <section class="vue" id="vue-personnes" hidden></section>
+      <section class="vue" id="vue-rapport" hidden></section>
+      <section class="vue" id="vue-reglages" hidden></section>
+    </main>
+  </div>
+</div>
+
+<button class="fab no-print" data-action="session-nouvelle" aria-label="Noter une sortie">
+  <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+</button>
+
+<!-- ============ Fenêtre : une sortie de prédication ============ -->
+<dialog id="dlg-session" class="feuille-modale">
+  <form method="dialog" id="f-session">
+    <header class="modale-tete">
+      <h2 id="dlg-session-titre">Noter une sortie</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ">
+        <span>Date</span>
+        <input type="date" name="date" required />
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Heure de début</span><input type="time" name="debut" required /></label>
+        <label class="champ"><span>Heure de fin</span><input type="time" name="fin" required /></label>
+      </div>
+      <label class="champ">
+        <span>Pause éventuelle (minutes)</span>
+        <input type="number" name="pause" min="0" max="600" step="5" placeholder="0" />
+      </label>
+      <p class="apercu-duree" id="apercu-duree">Durée : —</p>
+      <fieldset class="champ">
+        <legend>Forme de prédication</legend>
+        <div class="puces" id="puces-formes"></div>
+      </fieldset>
+      <label class="champ">
+        <span>Notes de la sortie</span>
+        <textarea name="note" rows="3" placeholder="Territoire, compagnon, personnes rencontrées en route…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="session-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ Fenêtre : une personne ============ -->
+<dialog id="dlg-contact" class="feuille-modale">
+  <form method="dialog" id="f-contact">
+    <header class="modale-tete">
+      <h2 id="dlg-contact-titre">Nouvelle personne</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ"><span>Nom ou prénom</span><input type="text" name="nom" required placeholder="Jeanne" /></label>
+      <label class="champ"><span>Adresse / quartier</span><input type="text" name="adresse" placeholder="12 rue des Lilas — bâtiment B" /></label>
+      <div class="grille-2">
+        <label class="champ"><span>Téléphone</span><input type="tel" name="tel" placeholder="Facultatif" /></label>
+        <label class="champ"><span>Situation</span>
+          <select name="statut">
+            <option value="rencontre">Première rencontre</option>
+            <option value="visite">Nouvelle visite</option>
+            <option value="cours">Cours biblique</option>
+            <option value="pause">En pause</option>
+          </select>
+        </label>
+      </div>
+      <label class="champ">
+        <span>Ce qu'il faut retenir</span>
+        <textarea name="notes" rows="3" placeholder="Centres d'intérêt, disponibilités, situation familiale…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="contact-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ Fenêtre : une visite ============ -->
+<dialog id="dlg-visite" class="feuille-modale">
+  <form method="dialog" id="f-visite">
+    <header class="modale-tete">
+      <h2 id="dlg-visite-titre">Noter une visite</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ"><span>Personne</span>
+        <select name="contactId" id="select-contact" required></select>
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Date de la visite</span><input type="date" name="date" required /></label>
+        <label class="champ"><span>Durée (minutes)</span><input type="number" name="minutes" min="0" step="5" placeholder="15" /></label>
+      </div>
+      <label class="champ"><span>Sujet abordé</span>
+        <input type="text" name="sujet" list="sujets-courants" placeholder="Pourquoi Dieu permet la souffrance" />
+      </label>
+      <datalist id="sujets-courants">
+        <option value="Le Royaume de Dieu"></option>
+        <option value="La résurrection et l'espérance"></option>
+        <option value="Pourquoi Dieu permet la souffrance"></option>
+        <option value="Le nom de Dieu"></option>
+        <option value="La prière"></option>
+        <option value="La vie de famille"></option>
+        <option value="Qui est Jésus Christ ?"></option>
+        <option value="L'avenir de la terre"></option>
+      </datalist>
+      <label class="champ"><span>Publication ou vidéo laissée</span>
+        <input type="text" name="publication" placeholder="Brochure, tract, vidéo…" />
+      </label>
+      <label class="champ"><span>Question laissée en suspens</span>
+        <input type="text" name="question" placeholder="À reprendre la prochaine fois" />
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Prochaine visite</span><input type="date" name="prochaine" /></label>
+        <label class="champ"><span>Heure</span><input type="time" name="prochaineHeure" /></label>
+      </div>
+      <label class="champ"><span>Comment ça s'est passé</span>
+        <textarea name="notes" rows="3" placeholder="Réaction, ambiance, ce qu'elle a dit…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="visite-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

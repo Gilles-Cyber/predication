@@ -1,0 +1,218 @@
+import { useEffect, useState } from 'react'
+import { useCarnet } from '../donnees/CarnetContext'
+import { Ico, type NomIcone } from './Icones'
+import { Accueil } from '../vues/Accueil'
+import { Journal } from '../vues/Journal'
+import { Personnes } from '../vues/Personnes'
+import { Rapport } from '../vues/Rapport'
+import { Reglages } from '../vues/Reglages'
+import { ModaleSortie, type BrouillonSortie } from '../modales/ModaleSortie'
+import { ModalePersonne } from '../modales/ModalePersonne'
+import { ModaleVisite } from '../modales/ModaleVisite'
+import { useToast } from './Toast'
+import { duree } from '../lib/dates'
+import { minutesSortie } from '../lib/calculs'
+import type { Personne, Visite } from '../lib/types'
+
+type Vue = 'accueil' | 'journal' | 'personnes' | 'rapport' | 'reglages'
+
+const ONGLETS: { id: Vue; icone: NomIcone; nom: string; sur: string; titre: string }[] = [
+  { id: 'accueil',   icone: 'accueil',   nom: 'Accueil',   sur: 'Bienvenue',      titre: 'Accueil' },
+  { id: 'journal',   icone: 'journal',   nom: 'Journal',   sur: 'Mes sorties',    titre: 'Journal' },
+  { id: 'personnes', icone: 'personnes', nom: 'Personnes', sur: 'Mon territoire', titre: 'Personnes' },
+  { id: 'rapport',   icone: 'rapport',   nom: 'Rapport',   sur: 'À remettre',     titre: 'Rapport' },
+  { id: 'reglages',  icone: 'reglages',  nom: 'Réglages',  sur: 'Mon carnet',     titre: 'Réglages' },
+]
+
+export function Application({ email }: { email: string }) {
+  const {
+    carnet, etat, enLigne, enAttente, erreur,
+    enregistrerSortie, supprimerSortie,
+    enregistrerPersonne, supprimerPersonne,
+    enregistrerVisite, supprimerVisite, nouvelId,
+  } = useCarnet()
+  const toast = useToast()
+
+  const [vue, setVue] = useState<Vue>('accueil')
+  const [personneOuverte, setPersonneOuverte] = useState<string | null>(null)
+  const [brouillonSortie, setBrouillonSortie] = useState<BrouillonSortie | null>(null)
+  const [brouillonPersonne, setBrouillonPersonne] = useState<Partial<Personne> | null>(null)
+  const [brouillonVisite, setBrouillonVisite] = useState<Partial<Visite> | null>(null)
+
+  const onglet = ONGLETS.find((o) => o.id === vue)!
+
+  /* Le thème choisi dans les réglages pilote la page entière. */
+  useEffect(() => {
+    const t = carnet.profil?.theme ?? 'auto'
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme-carnet')
+    else document.documentElement.setAttribute('data-theme-carnet', t)
+  }, [carnet.profil?.theme])
+
+  function aller(v: Vue) {
+    setVue(v)
+    if (v !== 'personnes') setPersonneOuverte(null)
+    window.scrollTo({ top: 0 })
+  }
+
+  if (etat === 'chargement') {
+    return (
+      <div className="chargement">
+        <div>
+          <div className="rouet" />
+          Ouverture de votre carnet…
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="app">
+      <nav className="rail" aria-label="Navigation principale">
+        <div className="rail-titre">
+          <Ico nom="livre" />
+          <span>Mon carnet</span>
+        </div>
+        {ONGLETS.map((o) => (
+          <button
+            key={o.id} className="rail-lien"
+            aria-current={vue === o.id ? 'page' : undefined}
+            onClick={() => aller(o.id)}
+          >
+            <Ico nom={o.icone} />
+            <span>{o.nom}</span>
+          </button>
+        ))}
+        <div className="rail-pied no-print">
+          Vos données vous suivent d’un appareil à l’autre.
+        </div>
+      </nav>
+
+      <div className="contenu">
+        <header className="topbar no-print">
+          <div className="topbar-txt">
+            <p className="topbar-sur">{onglet.sur}</p>
+            <h1 className="topbar-titre">{onglet.titre}</h1>
+          </div>
+          <div className="topbar-actions">
+            {carnet.profil?.chrono_debut && vue !== 'accueil' && (
+              <button className="chrono-pilule" onClick={() => aller('accueil')}>
+                <span className="point" />
+                {duree((Date.now() - new Date(carnet.profil.chrono_debut).getTime()) / 60000)}
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main>
+          {(!enLigne || enAttente > 0 || erreur) && (
+            <div className={erreur ? 'bandeau-synchro erreur' : 'bandeau-synchro'} style={{ marginBottom: 16 }}>
+              <Ico nom="nuage" />
+              <span>
+                {erreur
+                  ? erreur
+                  : enAttente > 0
+                    ? `${enAttente} ${enAttente > 1 ? 'modifications notées' : 'modification notée'} ici, en attente du réseau.`
+                    : 'Hors connexion : vous pouvez continuer à noter, tout partira au retour du réseau.'}
+              </span>
+            </div>
+          )}
+
+          <div className="vue">
+            {vue === 'accueil' && (
+              <Accueil
+                onOuvrirSortie={setBrouillonSortie}
+                onOuvrirPersonne={(id) => { setPersonneOuverte(id); setVue('personnes') }}
+                onAllerJournal={() => aller('journal')}
+              />
+            )}
+            {vue === 'journal' && (
+              <Journal onOuvrirSortie={setBrouillonSortie} onAllerRapport={() => aller('rapport')} />
+            )}
+            {vue === 'personnes' && (
+              <Personnes
+                personneOuverte={personneOuverte}
+                onOuvrirPersonne={setPersonneOuverte}
+                onModifierPersonne={setBrouillonPersonne}
+                onOuvrirVisite={setBrouillonVisite}
+              />
+            )}
+            {vue === 'rapport' && <Rapport />}
+            {vue === 'reglages' && <Reglages email={email} />}
+          </div>
+        </main>
+      </div>
+
+      <button
+        className="fab no-print" aria-label="Noter une sortie"
+        onClick={() => setBrouillonSortie({})}
+      >
+        <Ico nom="plus" />
+      </button>
+
+      <ModaleSortie
+        ouverte={brouillonSortie !== null}
+        depart={brouillonSortie}
+        nouvelId={nouvelId}
+        onFermer={() => setBrouillonSortie(null)}
+        onEnregistrer={async (s) => {
+          setBrouillonSortie(null)
+          await enregistrerSortie(s)
+          toast(`${duree(minutesSortie({ ...s, user_id: '' }))} enregistrées.`)
+        }}
+        onSupprimer={async (id) => {
+          if (!confirm('Supprimer cette sortie ?')) return
+          setBrouillonSortie(null)
+          await supprimerSortie(id)
+          toast('Sortie supprimée.')
+        }}
+      />
+
+      <ModalePersonne
+        ouverte={brouillonPersonne !== null}
+        depart={brouillonPersonne}
+        nouvelId={nouvelId}
+        onFermer={() => setBrouillonPersonne(null)}
+        onEnregistrer={async (p) => {
+          const nouvelle = !brouillonPersonne?.id
+          setBrouillonPersonne(null)
+          await enregistrerPersonne(p)
+          if (nouvelle) { setPersonneOuverte(p.id); setVue('personnes') }
+          toast('Fiche enregistrée.')
+        }}
+        onSupprimer={async (id) => {
+          if (!confirm('Supprimer cette personne et ses visites ?')) return
+          setBrouillonPersonne(null)
+          setPersonneOuverte(null)
+          await supprimerPersonne(id)
+          toast('Personne supprimée.')
+        }}
+      />
+
+      <ModaleVisite
+        ouverte={brouillonVisite !== null}
+        depart={brouillonVisite}
+        personnes={carnet.personnes}
+        nouvelId={nouvelId}
+        onFermer={() => setBrouillonVisite(null)}
+        onEnregistrer={async (v) => {
+          const premiere = brouillonVisite?.id === undefined
+          setBrouillonVisite(null)
+          await enregistrerVisite(v)
+          // Une deuxième rencontre n'est plus une « première rencontre ».
+          const p = carnet.personnes.find((x) => x.id === v.personne_id)
+          const dejaVue = carnet.visites.filter((x) => x.personne_id === v.personne_id).length
+          if (premiere && p && p.statut === 'rencontre' && dejaVue >= 1) {
+            await enregistrerPersonne({ ...p, statut: 'visite' })
+          }
+          toast('Visite enregistrée.')
+        }}
+        onSupprimer={async (id) => {
+          if (!confirm('Supprimer cette visite ?')) return
+          setBrouillonVisite(null)
+          await supprimerVisite(id)
+          toast('Visite supprimée.')
+        }}
+      />
+    </div>
+  )
+}

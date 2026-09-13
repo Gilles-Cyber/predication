@@ -1,0 +1,2035 @@
+<title>Carnet de prédication</title>
+<style>
+/* =======================================================
+   Carnet de prédication — feuille de style
+   Palette chaude « papier », lisible et reposante.
+   ======================================================= */
+
+:root {
+  --fond:        #f5f2ec;
+  --surface:     #ffffff;
+  --surface-2:   #eeeae1;
+  --encre:       #1f2b29;
+  --encre-doux:  #64716d;
+  --trait:       #e2dcd0;
+  --accent:      #2f6f62;
+  --accent-fort: #255a4f;
+  --accent-doux: #e4efeb;
+  --or:          #a8792f;
+  --or-doux:     #f6eeda;
+  --rouge:       #a94b38;
+  --rouge-doux:  #f8e8e3;
+  --ombre:       0 1px 2px rgba(31,43,41,.05), 0 6px 20px -12px rgba(31,43,41,.25);
+  --ombre-forte: 0 12px 34px -10px rgba(31,43,41,.35);
+  --plein-fond:  #2f6f62;
+  --plein-fond-2:#255a4f;
+  --plein-texte: #ffffff;
+  --r:           14px;
+  --serif:       "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans:        system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+/* Choix explicite fait dans l’application */
+html[data-theme-carnet="sombre"] {
+  --plein-fond:  #2a675a;
+  --plein-fond-2:#1c4a40;
+  --plein-texte: #eaf6f2;
+  --fond:        #12181a;
+  --surface:     #1a2224;
+  --surface-2:   #232d30;
+  --encre:       #e9e6df;
+  --encre-doux:  #95a29e;
+  --trait:       #2d3a3c;
+  --accent:      #6fb9a6;
+  --accent-fort: #8fcfbe;
+  --accent-doux: #1c2e2b;
+  --or:          #d8ab5e;
+  --or-doux:     #2b2519;
+  --rouge:       #e08876;
+  --rouge-doux:  #33211d;
+  --ombre:       0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+  --ombre-forte: 0 12px 34px -10px rgba(0,0,0,.8);
+  color-scheme: dark;
+}
+
+/* Thème sombre imposé par la page hôte (version publiée) */
+html[data-theme="dark"]:not([data-theme-carnet="clair"]) {
+  --plein-fond:  #2a675a;
+  --plein-fond-2:#1c4a40;
+  --plein-texte: #eaf6f2;
+  --fond:        #12181a;
+  --surface:     #1a2224;
+  --surface-2:   #232d30;
+  --encre:       #e9e6df;
+  --encre-doux:  #95a29e;
+  --trait:       #2d3a3c;
+  --accent:      #6fb9a6;
+  --accent-fort: #8fcfbe;
+  --accent-doux: #1c2e2b;
+  --or:          #d8ab5e;
+  --or-doux:     #2b2519;
+  --rouge:       #e08876;
+  --rouge-doux:  #33211d;
+  --ombre:       0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+  --ombre-forte: 0 12px 34px -10px rgba(0,0,0,.8);
+  color-scheme: dark;
+}
+
+/* Réglage système, quand ni l’application ni l’hôte n’imposent le clair */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme-carnet="clair"]):not([data-theme="light"]) {
+    --plein-fond:  #2a675a;
+    --plein-fond-2:#1c4a40;
+    --plein-texte: #eaf6f2;
+    --fond:        #12181a;
+    --surface:     #1a2224;
+    --surface-2:   #232d30;
+    --encre:       #e9e6df;
+    --encre-doux:  #95a29e;
+    --trait:       #2d3a3c;
+    --accent:      #6fb9a6;
+    --accent-fort: #8fcfbe;
+    --accent-doux: #1c2e2b;
+    --or:          #d8ab5e;
+    --or-doux:     #2b2519;
+    --rouge:       #e08876;
+    --rouge-doux:  #33211d;
+    --ombre:       0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+    --ombre-forte: 0 12px 34px -10px rgba(0,0,0,.8);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.ico { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ico.plein { fill: currentColor; stroke: none; }
+.espace { flex: 1; }
+
+/* ---------------- Ossature ---------------- */
+.app { min-height: 100vh; min-height: 100dvh; }
+.contenu { padding-bottom: 92px; }
+
+.rail {
+  position: fixed; z-index: 30;
+  left: 0; right: 0; bottom: 0;
+  display: flex; align-items: stretch;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--trait);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.rail-titre, .rail-pied { display: none; }
+
+.rail-lien {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 7px 2px; border: 0; background: none; cursor: pointer;
+  color: var(--encre-doux); font-size: 10.5px; letter-spacing: .01em;
+  border-radius: 10px; transition: color .15s;
+}
+.rail-lien .ico { width: 22px; height: 22px; }
+.rail-lien[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.rail-lien[aria-current="page"] .ico { stroke-width: 2; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: flex-end; gap: 12px;
+  padding: 18px 18px 14px;
+  background: linear-gradient(to bottom, var(--fond) 72%, transparent);
+}
+.topbar-txt { min-width: 0; }
+.topbar-sur { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--encre-doux); }
+.topbar-titre { font-size: 26px; margin-top: 1px; }
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+main { padding: 0 18px 24px; display: block; }
+.vue[hidden] { display: none; }
+.vue { display: flex; flex-direction: column; gap: 16px; }
+
+@media (min-width: 880px) {
+  .app { display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+  .contenu { padding-bottom: 32px; min-width: 0; }
+  .rail {
+    position: sticky; top: 0; inset: auto;
+    height: 100vh; height: 100dvh;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    padding: 22px 14px; border-top: 0; border-right: 1px solid var(--trait);
+    background: color-mix(in srgb, var(--surface-2) 55%, var(--fond));
+    backdrop-filter: none;
+  }
+  .rail-titre {
+    display: flex; align-items: center; gap: 9px;
+    font-family: var(--serif); font-size: 17px; font-weight: 600;
+    padding: 4px 10px 18px; color: var(--accent);
+  }
+  .rail-lien {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: 11px;
+    padding: 9px 11px; font-size: 14px; border-radius: 10px;
+  }
+  .rail-lien:hover { background: color-mix(in srgb, var(--accent-doux) 70%, transparent); color: var(--encre); }
+  .rail-lien[aria-current="page"] { background: var(--accent-doux); color: var(--accent-fort); }
+  .rail-pied {
+    display: block; margin-top: auto; padding: 10px;
+    font-size: 11.5px; color: var(--encre-doux); line-height: 1.4;
+  }
+  main { padding: 0 28px 40px; max-width: 980px; }
+  .topbar { padding: 26px 28px 16px; }
+}
+
+/* ---------------- Boutons ---------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+  background: var(--surface-2); color: var(--encre);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .06s;
+}
+.btn:active { transform: scale(.975); }
+.btn .ico { width: 17px; height: 17px; }
+.btn-plein { background: var(--plein-fond); color: var(--plein-texte); }
+.btn-plein:hover { background: var(--plein-fond-2); }
+.btn-contour { background: transparent; border-color: var(--trait); }
+.btn-contour:hover { border-color: var(--accent); color: var(--accent); }
+.btn-fantome { background: transparent; }
+.btn-fantome:hover { background: var(--surface-2); }
+.btn-icone { padding: 9px; }
+.btn-danger-doux { background: var(--rouge-doux); color: var(--rouge); }
+.btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
+.btn-large { padding: 13px 20px; font-size: 15.5px; border-radius: 12px; }
+
+.fab {
+  position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 25; width: 54px; height: 54px; border-radius: 50%;
+  border: 0; background: var(--plein-fond); color: var(--plein-texte);
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: var(--ombre-forte);
+}
+.fab .ico { width: 25px; height: 25px; stroke-width: 2.2; }
+.fab:active { transform: scale(.94); }
+@media (min-width: 880px) { .fab { display: none; } }
+
+/* ---------------- Cartes ---------------- */
+.carte {
+  background: var(--surface); border: 1px solid var(--trait);
+  border-radius: var(--r); box-shadow: var(--ombre);
+}
+.carte-pad { padding: 18px; }
+.carte-tete {
+  display: flex; align-items: center; gap: 10px;
+  padding: 15px 18px; border-bottom: 1px solid var(--trait);
+}
+.carte-tete h2 { font-size: 16.5px; }
+.carte-tete .ico { color: var(--accent); width: 19px; height: 19px; }
+
+.section-titre {
+  display: flex; align-items: baseline; gap: 10px;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--encre-doux); font-family: var(--sans); font-weight: 600;
+  margin: 4px 2px -4px;
+}
+
+/* ---------------- Bloc chronomètre ---------------- */
+.chrono {
+  position: relative; overflow: hidden;
+  background: linear-gradient(145deg, var(--plein-fond) 0%, var(--plein-fond-2) 100%);
+  color: var(--plein-texte); border-radius: var(--r); padding: 20px;
+  box-shadow: var(--ombre-forte);
+}
+.chrono::after {
+  content: ""; position: absolute; right: -40px; top: -60px;
+  width: 190px; height: 190px; border-radius: 50%;
+  background: rgba(255,255,255,.07);
+}
+.chrono-haut { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.chrono-valeur { font-family: var(--serif); font-size: 42px; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.chrono-depuis { font-size: 13.5px; opacity: .85; }
+.chrono-boutons { display: flex; gap: 9px; margin-top: 16px; position: relative; z-index: 1; }
+.chrono .btn { background: rgba(255,255,255,.16); color: var(--plein-texte); backdrop-filter: blur(4px); }
+.chrono .btn:hover { background: rgba(255,255,255,.26); }
+.chrono .btn-blanc { background: var(--plein-texte); color: var(--plein-fond-2); font-weight: 600; }
+.chrono .btn-blanc:hover { background: var(--plein-texte); }
+
+.chrono-pilule {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 9px; border-radius: 999px; cursor: pointer;
+  background: var(--accent-doux); color: var(--accent-fort);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.chrono-pilule .point {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* ---------------- Statistiques ---------------- */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+.stat {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 12px;
+  padding: 13px 14px; box-shadow: var(--ombre);
+}
+.stat-val { font-family: var(--serif); font-size: 25px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat-lib { font-size: 12px; color: var(--encre-doux); margin-top: 3px; }
+.stat-note { font-size: 11.5px; color: var(--accent); margin-top: 5px; font-weight: 600; }
+
+/* ---------------- Jauge d'objectif ---------------- */
+.objectif { display: flex; align-items: center; gap: 18px; }
+.anneau { position: relative; width: 92px; height: 92px; flex: none; }
+.anneau svg { transform: rotate(-90deg); width: 92px; height: 92px; }
+.anneau circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.anneau .piste { stroke: var(--surface-2); }
+.anneau .jauge { stroke: var(--accent); transition: stroke-dasharray .6s ease; }
+.anneau-txt {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--serif); font-size: 19px; font-variant-numeric: tabular-nums;
+}
+.objectif-txt h3 { font-size: 17px; }
+.objectif-txt p { font-size: 13.5px; color: var(--encre-doux); margin-top: 4px; }
+
+/* ---------------- Total du mois ---------------- */
+.total-mois {
+  display: flex; align-items: center; gap: 16px; padding: 18px;
+  background: linear-gradient(150deg, var(--surface) 55%, var(--accent-doux) 100%);
+}
+.total-bloc { min-width: 0; flex: 1; }
+.total-lib {
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--encre-doux); font-weight: 600;
+}
+.total-val {
+  font-family: var(--serif); font-size: 38px; line-height: 1.1;
+  margin: 3px 0 5px; font-variant-numeric: tabular-nums; color: var(--accent-fort);
+}
+.total-sous { font-size: 12.5px; color: var(--encre-doux); }
+.total-arrondi {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 15px; border-radius: 12px; cursor: pointer;
+  background: var(--plein-fond); color: var(--plein-texte); border: 0;
+}
+.total-arrondi span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.total-arrondi strong { font-family: var(--serif); font-size: 24px; font-variant-numeric: tabular-nums; }
+
+/* ---------------- Listes ---------------- */
+.liste { display: flex; flex-direction: column; }
+.ligne {
+  display: flex; align-items: flex-start; gap: 13px; width: 100%; text-align: left;
+  padding: 13px 18px; border: 0; border-top: 1px solid var(--trait);
+  background: none; cursor: pointer; color: inherit;
+}
+.liste .ligne:first-child { border-top: 0; }
+.ligne:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.ligne-pastille {
+  flex: none; width: 42px; height: 42px; border-radius: 11px;
+  display: grid; place-items: center; background: var(--accent-doux); color: var(--accent-fort);
+  font-family: var(--serif); font-size: 13px; font-weight: 600; text-align: center; line-height: 1.1;
+}
+.ligne-pastille.or { background: var(--or-doux); color: var(--or); }
+.ligne-corps { min-width: 0; flex: 1; }
+.ligne-titre { display: block; font-weight: 600; font-size: 14.5px; }
+.ligne-sous { display: block; font-size: 13px; color: var(--encre-doux); margin-top: 2px; overflow-wrap: anywhere; }
+.ligne-fin { margin-left: auto; text-align: right; font-size: 13px; color: var(--encre-doux); flex: none; }
+.ligne-fin strong { display: block; font-size: 14.5px; color: var(--encre); font-variant-numeric: tabular-nums; }
+
+.vide { padding: 34px 20px; text-align: center; color: var(--encre-doux); font-size: 14px; }
+.vide .ico { width: 30px; height: 30px; opacity: .4; margin-bottom: 8px; }
+.vide p + p { margin-top: 5px; font-size: 13px; }
+
+/* ---------------- Étiquettes ---------------- */
+.etiq {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  background: var(--surface-2); color: var(--encre-doux); white-space: nowrap;
+}
+.etiq-accent { background: var(--accent-doux); color: var(--accent-fort); }
+.etiq-or { background: var(--or-doux); color: var(--or); }
+.etiq-rouge { background: var(--rouge-doux); color: var(--rouge); }
+.etiqs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+
+/* ---------------- Calendrier ---------------- */
+.cal-tete { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; }
+.cal-mois { font-family: var(--serif); font-size: 18px; text-transform: capitalize; }
+.cal-nav { margin-left: auto; display: flex; gap: 4px; }
+.cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 12px 14px; }
+.cal-jour-nom {
+  text-align: center; font-size: 11px; font-weight: 600; color: var(--encre-doux);
+  text-transform: uppercase; letter-spacing: .04em; padding-bottom: 4px;
+}
+.cal-case {
+  position: relative; aspect-ratio: 1 / 1; border: 1px solid transparent; border-radius: 10px;
+  background: none; cursor: pointer; color: var(--encre-doux);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 13.5px; font-variant-numeric: tabular-nums;
+}
+.cal-case:hover { background: var(--surface-2); }
+.cal-case.hors { opacity: .28; }
+.cal-case.auj { border-color: var(--accent); font-weight: 700; color: var(--accent); }
+.cal-case.actif { background: var(--plein-fond); color: var(--plein-texte); font-weight: 600; border-color: var(--plein-fond); }
+.cal-pt { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.cal-case .cal-min { font-size: 9.5px; line-height: 1; opacity: .85; }
+.cal-legende { display: flex; gap: 14px; padding: 0 18px 15px; font-size: 12px; color: var(--encre-doux); flex-wrap: wrap; }
+.cal-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-swatch { width: 13px; height: 13px; border-radius: 4px; background: var(--plein-fond); display: inline-block; }
+
+/* ---------------- Formulaires ---------------- */
+.champ { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.champ > span, .champ > legend {
+  font-size: 12.5px; font-weight: 600; color: var(--encre-doux);
+  padding: 0; letter-spacing: .01em;
+}
+.champ input, .champ select, .champ textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--trait); background: var(--surface);
+  font-size: 15px; /* 15px+ : évite le zoom auto sur iPhone */
+}
+.champ textarea { resize: vertical; line-height: 1.45; }
+.champ input:focus, .champ select:focus, .champ textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px;
+  border-color: var(--accent);
+}
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+
+.puces { display: flex; flex-wrap: wrap; gap: 7px; }
+.puce {
+  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--trait);
+  background: var(--surface); font-size: 13px; cursor: pointer; color: var(--encre-doux);
+  transition: all .12s;
+}
+.puce[aria-pressed="true"] {
+  background: var(--accent-doux); border-color: var(--accent); color: var(--accent-fort); font-weight: 600;
+}
+.apercu-duree {
+  font-size: 13.5px; color: var(--accent-fort); font-weight: 600;
+  background: var(--accent-doux); padding: 9px 12px; border-radius: 10px;
+}
+
+.bascule { display: flex; align-items: center; gap: 11px; padding: 11px 0; }
+.bascule input { width: 19px; height: 19px; accent-color: var(--accent); flex: none; }
+.bascule-txt { font-size: 14px; }
+.bascule-txt small { display: block; color: var(--encre-doux); font-size: 12.5px; }
+
+/* ---------------- Fenêtres modales ---------------- */
+dialog.feuille-modale {
+  padding: 0; border: 0; border-radius: 18px; background: var(--fond); color: var(--encre);
+  width: min(560px, calc(100vw - 24px)); max-height: min(88vh, 780px);
+  box-shadow: var(--ombre-forte);
+}
+dialog.feuille-modale::backdrop { background: rgba(20, 28, 27, .48); backdrop-filter: blur(2px); }
+dialog.feuille-modale form { display: flex; flex-direction: column; max-height: min(88vh, 780px); }
+.modale-tete {
+  display: flex; align-items: center; gap: 10px; padding: 17px 18px 13px;
+  border-bottom: 1px solid var(--trait);
+}
+.modale-tete h2 { font-size: 18px; }
+.btn-fermer {
+  margin-left: auto; width: 32px; height: 32px; border-radius: 9px; border: 0;
+  background: var(--surface-2); color: var(--encre-doux); font-size: 21px; line-height: 1; cursor: pointer;
+}
+.modale-corps { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.modale-pied {
+  display: flex; align-items: center; gap: 8px; padding: 13px 18px;
+  border-top: 1px solid var(--trait); background: var(--surface);
+  border-radius: 0 0 18px 18px;
+}
+@media (max-width: 560px) {
+  dialog.feuille-modale {
+    width: 100vw; max-width: 100vw; max-height: 92vh;
+    margin: auto auto 0; border-radius: 20px 20px 0 0;
+  }
+  dialog.feuille-modale form, .modale-pied { border-radius: 0; }
+  dialog.feuille-modale form { max-height: 92vh; }
+  .modale-pied { padding-bottom: calc(13px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------------- Fiche personne ---------------- */
+.fiche-tete { display: flex; align-items: flex-start; gap: 14px; padding: 18px; }
+.fiche-init {
+  width: 54px; height: 54px; border-radius: 15px; flex: none;
+  display: grid; place-items: center; background: var(--accent-doux); color: var(--accent-fort);
+  font-family: var(--serif); font-size: 21px; font-weight: 600;
+}
+.fiche-tete h2 { font-size: 20px; }
+.fiche-meta { font-size: 13px; color: var(--encre-doux); margin-top: 3px; }
+
+.chrono-visites { padding: 4px 18px 18px; }
+.visite-bloc {
+  position: relative; padding: 0 0 18px 22px; border-left: 2px solid var(--trait);
+}
+.visite-bloc:last-child { border-left-color: transparent; padding-bottom: 4px; }
+.visite-bloc::before {
+  content: ""; position: absolute; left: -6px; top: 5px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--surface);
+}
+.visite-date { font-size: 12px; font-weight: 600; color: var(--accent); }
+.visite-sujet { font-size: 14.5px; font-weight: 600; margin-top: 2px; }
+.visite-detail { font-size: 13px; color: var(--encre-doux); margin-top: 3px; overflow-wrap: anywhere; }
+.visite-actions { display: flex; gap: 6px; margin-top: 7px; }
+
+.recherche { position: relative; }
+.recherche input { width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--trait); background: var(--surface); font-size: 15px; }
+.filtres { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.filtres::-webkit-scrollbar { display: none; }
+
+/* ---------------- Rapport ---------------- */
+.feuille {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r);
+  padding: 26px; box-shadow: var(--ombre);
+}
+.feuille-entete { text-align: center; border-bottom: 2px solid var(--accent); padding-bottom: 14px; margin-bottom: 18px; }
+.feuille-entete h2 { font-size: 21px; }
+.feuille-entete p { font-size: 13px; color: var(--encre-doux); margin-top: 3px; text-transform: capitalize; }
+.feuille-lignes { display: flex; flex-direction: column; }
+.feuille-ligne {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 11px 0; border-bottom: 1px dotted var(--trait);
+}
+.feuille-ligne:last-child { border-bottom: 0; }
+.feuille-ligne dt { flex: 1; font-size: 14px; color: var(--encre-doux); }
+.feuille-ligne dd {
+  margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.feuille-ligne dd.txt { font-family: var(--sans); font-size: 14px; font-weight: 500; max-width: 60%; text-align: right; }
+.feuille-pied { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--trait); font-size: 12.5px; color: var(--encre-doux); }
+
+.bilan-annee { display: flex; flex-direction: column; }
+.bilan-ligne {
+  display: flex; align-items: center; gap: 12px; padding: 9px 18px;
+  border-top: 1px solid var(--trait); font-size: 14px;
+}
+.bilan-ligne:first-child { border-top: 0; }
+.bilan-mois { width: 96px; flex: none; text-transform: capitalize; color: var(--encre-doux); font-size: 13px; }
+.bilan-barre { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bilan-barre i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.bilan-val { width: 66px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13.5px; }
+
+/* ---------------- Divers ---------------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px); z-index: 60;
+  background: var(--encre); color: var(--fond);
+  padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500;
+  box-shadow: var(--ombre-forte); opacity: 0; pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 880px) { .toast { bottom: 28px; } }
+
+.note-aide {
+  font-size: 13px; color: var(--encre-doux); line-height: 1.5;
+  background: var(--surface-2); padding: 13px 15px; border-radius: 11px;
+  border-left: 3px solid var(--accent);
+}
+
+.actions-rangee { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------------- Impression ---------------- */
+@media print {
+  :root { --fond: #fff; --surface: #fff; --trait: #bbb; --encre: #000; --encre-doux: #444; --accent: #000; --accent-fort: #000; --accent-doux: #f0f0f0; --ombre: none; --ombre-forte: none; }
+  body { background: #fff; font-size: 12px; }
+  .app { display: block; }
+  .rail, .topbar, .fab, .no-print, dialog, .toast { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .vue:not(#vue-rapport) { display: none !important; }
+  #vue-rapport > *:not(.feuille) { display: none !important; }
+  .feuille { border: 0; padding: 0; box-shadow: none; }
+  .feuille-entete { border-bottom: 2px solid #000; }
+}
+
+</style>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3.5 10.8 12 4l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-personnes" viewBox="0 0 24 24"><path d="M15.5 20.5v-1.7a3.8 3.8 0 0 0-3.8-3.8H6.3a3.8 3.8 0 0 0-3.8 3.8v1.7"/><circle cx="9" cy="7.5" r="3.6"/><path d="M21.5 20.5v-1.7a3.8 3.8 0 0 0-2.9-3.7M16 4a3.8 3.8 0 0 1 0 7.3"/></symbol>
+  <symbol id="i-rapport" viewBox="0 0 24 24"><path d="M6 2.5h7.5L18.5 7.5V21a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M13.5 2.5v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15.5" cy="12" r="2"/><circle cx="7.5" cy="17" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20.5h4L20.5 8 16.5 4 4 16.5z"/><path d="M14.5 6 18.5 10"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V3.5h5v3M6.5 6.5l1 14h9l1-14"/></symbol>
+  <symbol id="i-copie" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5H5.5a2 2 0 0 0-2 2v10"/></symbol>
+  <symbol id="i-imprimer" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><path d="M5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v6H17v4.5H7V16H3.5v-6A1.5 1.5 0 0 1 5 8.5z"/></symbol>
+  <symbol id="i-fleche-g" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-fleche-d" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5z"/><path d="M13.7 19a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M20 12H4.5M10.5 6 4.5 12l6 6"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 7.5C10.5 5.8 8.3 5 5.5 5H3v13h2.5c2.8 0 5 .8 6.5 2.5 1.5-1.7 3.7-2.5 6.5-2.5H21V5h-2.5C15.7 5 13.5 5.8 12 7.5z"/><path d="M12 7.5v13"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+
+<div class="app">
+
+  <nav class="rail" aria-label="Navigation principale">
+    <div class="rail-titre">
+      <svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg>
+      <span>Mon carnet</span>
+    </div>
+    <button class="rail-lien" data-action="nav" data-vue="accueil" aria-current="page">
+      <svg class="ico" aria-hidden="true"><use href="#i-accueil"/></svg><span>Accueil</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="journal">
+      <svg class="ico" aria-hidden="true"><use href="#i-journal"/></svg><span>Journal</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="personnes">
+      <svg class="ico" aria-hidden="true"><use href="#i-personnes"/></svg><span>Personnes</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="rapport">
+      <svg class="ico" aria-hidden="true"><use href="#i-rapport"/></svg><span>Rapport</span>
+    </button>
+    <button class="rail-lien" data-action="nav" data-vue="reglages">
+      <svg class="ico" aria-hidden="true"><use href="#i-reglages"/></svg><span>Réglages</span>
+    </button>
+    <div class="rail-pied no-print">Tout reste sur cet appareil.</div>
+  </nav>
+
+  <div class="contenu">
+    <header class="topbar no-print">
+      <div class="topbar-txt">
+        <p class="topbar-sur" id="topbar-sur">Bienvenue</p>
+        <h1 class="topbar-titre" id="topbar-titre">Accueil</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="chrono-pilule" id="chrono-pilule" data-action="nav" data-vue="accueil" hidden>
+          <span class="point"></span><span id="chrono-tic">0 min</span>
+        </button>
+        <button class="btn btn-fantome btn-icone" data-action="theme" title="Changer le thème" aria-label="Changer le thème">
+          <svg class="ico" aria-hidden="true"><use href="#i-soleil"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="principal">
+      <section class="vue" id="vue-accueil"></section>
+      <section class="vue" id="vue-journal" hidden></section>
+      <section class="vue" id="vue-personnes" hidden></section>
+      <section class="vue" id="vue-rapport" hidden></section>
+      <section class="vue" id="vue-reglages" hidden></section>
+    </main>
+  </div>
+</div>
+
+<button class="fab no-print" data-action="session-nouvelle" aria-label="Noter une sortie">
+  <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+</button>
+
+<!-- ============ Fenêtre : une sortie de prédication ============ -->
+<dialog id="dlg-session" class="feuille-modale">
+  <form method="dialog" id="f-session">
+    <header class="modale-tete">
+      <h2 id="dlg-session-titre">Noter une sortie</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ">
+        <span>Date</span>
+        <input type="date" name="date" required />
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Heure de début</span><input type="time" name="debut" required /></label>
+        <label class="champ"><span>Heure de fin</span><input type="time" name="fin" required /></label>
+      </div>
+      <label class="champ">
+        <span>Pause éventuelle (minutes)</span>
+        <input type="number" name="pause" min="0" max="600" step="5" placeholder="0" />
+      </label>
+      <p class="apercu-duree" id="apercu-duree">Durée : —</p>
+      <fieldset class="champ">
+        <legend>Forme de prédication</legend>
+        <div class="puces" id="puces-formes"></div>
+      </fieldset>
+      <label class="champ">
+        <span>Notes de la sortie</span>
+        <textarea name="note" rows="3" placeholder="Territoire, compagnon, personnes rencontrées en route…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="session-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ Fenêtre : une personne ============ -->
+<dialog id="dlg-contact" class="feuille-modale">
+  <form method="dialog" id="f-contact">
+    <header class="modale-tete">
+      <h2 id="dlg-contact-titre">Nouvelle personne</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ"><span>Nom ou prénom</span><input type="text" name="nom" required placeholder="Jeanne" /></label>
+      <label class="champ"><span>Adresse / quartier</span><input type="text" name="adresse" placeholder="12 rue des Lilas — bâtiment B" /></label>
+      <div class="grille-2">
+        <label class="champ"><span>Téléphone</span><input type="tel" name="tel" placeholder="Facultatif" /></label>
+        <label class="champ"><span>Situation</span>
+          <select name="statut">
+            <option value="rencontre">Première rencontre</option>
+            <option value="visite">Nouvelle visite</option>
+            <option value="cours">Cours biblique</option>
+            <option value="pause">En pause</option>
+          </select>
+        </label>
+      </div>
+      <label class="champ">
+        <span>Ce qu'il faut retenir</span>
+        <textarea name="notes" rows="3" placeholder="Centres d'intérêt, disponibilités, situation familiale…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="contact-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ Fenêtre : une visite ============ -->
+<dialog id="dlg-visite" class="feuille-modale">
+  <form method="dialog" id="f-visite">
+    <header class="modale-tete">
+      <h2 id="dlg-visite-titre">Noter une visite</h2>
+      <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">&times;</button>
+    </header>
+    <div class="modale-corps">
+      <input type="hidden" name="id" />
+      <label class="champ"><span>Personne</span>
+        <select name="contactId" id="select-contact" required></select>
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Date de la visite</span><input type="date" name="date" required /></label>
+        <label class="champ"><span>Durée (minutes)</span><input type="number" name="minutes" min="0" step="5" placeholder="15" /></label>
+      </div>
+      <label class="champ"><span>Sujet abordé</span>
+        <input type="text" name="sujet" list="sujets-courants" placeholder="Pourquoi Dieu permet la souffrance" />
+      </label>
+      <datalist id="sujets-courants">
+        <option value="Le Royaume de Dieu"></option>
+        <option value="La résurrection et l'espérance"></option>
+        <option value="Pourquoi Dieu permet la souffrance"></option>
+        <option value="Le nom de Dieu"></option>
+        <option value="La prière"></option>
+        <option value="La vie de famille"></option>
+        <option value="Qui est Jésus Christ ?"></option>
+        <option value="L'avenir de la terre"></option>
+      </datalist>
+      <label class="champ"><span>Publication ou vidéo laissée</span>
+        <input type="text" name="publication" placeholder="Brochure, tract, vidéo…" />
+      </label>
+      <label class="champ"><span>Question laissée en suspens</span>
+        <input type="text" name="question" placeholder="À reprendre la prochaine fois" />
+      </label>
+      <div class="grille-2">
+        <label class="champ"><span>Prochaine visite</span><input type="date" name="prochaine" /></label>
+        <label class="champ"><span>Heure</span><input type="time" name="prochaineHeure" /></label>
+      </div>
+      <label class="champ"><span>Comment ça s'est passé</span>
+        <textarea name="notes" rows="3" placeholder="Réaction, ambiance, ce qu'elle a dit…"></textarea>
+      </label>
+    </div>
+    <footer class="modale-pied">
+      <button type="button" class="btn btn-danger-doux" data-action="visite-supprimer-modale" hidden>Supprimer</button>
+      <span class="espace"></span>
+      <button type="button" class="btn btn-fantome" data-fermer>Annuler</button>
+      <button type="submit" class="btn btn-plein">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   Carnet de prédication
+   Application entièrement locale : rien n'est envoyé sur Internet,
+   tout est enregistré dans le navigateur de l'appareil (localStorage).
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     1. Petits utilitaires
+     ===================================================================== */
+  var $ = function (sel, racine) { return (racine || document).querySelector(sel); };
+  var $$ = function (sel, racine) {
+    return Array.prototype.slice.call((racine || document).querySelectorAll(sel));
+  };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var uid = function () {
+    return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+  };
+
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+              'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var JOURS_LONGS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var JOURS_COURTS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function aujourdhui() { return iso(new Date()); }
+  function heureMaintenant() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  function e(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* Minutes entre deux heures « HH:MM ». Gère le passage de minuit. */
+  function minutesEntre(debut, fin) {
+    if (!debut || !fin) return 0;
+    var a = debut.split(':').map(Number), b = fin.split(':').map(Number);
+    var d = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]);
+    if (d < 0) d += 24 * 60;
+    return d;
+  }
+
+  /* « 2 h 45 », « 45 min », « 3 h » */
+  function duree(min) {
+    min = Math.max(0, Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h === 0) return m + ' min';
+    return m === 0 ? h + ' h' : h + ' h ' + pad(m);
+  }
+  function dureeCourte(min) {
+    min = Math.max(0, Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h === 0) return m + 'min';
+    return m === 0 ? h + 'h' : h + 'h' + pad(m);
+  }
+
+  function dateLongue(s) {
+    var d = new Date(s + 'T12:00:00');
+    return JOURS_LONGS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function maj(t) { return String(t).charAt(0).toUpperCase() + String(t).slice(1); }
+  function dateMoyenne(s) {
+    var d = new Date(s + 'T12:00:00');
+    return JOURS_LONGS[d.getDay()].slice(0, 3) + '. ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+  }
+
+  var moisCle = function (s) { return String(s).slice(0, 7); };
+  function moisNom(cle) {
+    var p = cle.split('-');
+    return MOIS[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  function moisDecale(cle, n) {
+    var p = cle.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1 + n, 1);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+  /* Année de service : du 1er septembre au 31 août. */
+  function anneeService(cle) {
+    var p = cle.split('-').map(Number);
+    return p[1] >= 9 ? p[0] + 1 : p[0];
+  }
+  function moisDeLAnneeService(annee) {
+    var l = [], m;
+    for (m = 9; m <= 12; m++) l.push((annee - 1) + '-' + pad(m));
+    for (m = 1; m <= 8; m++) l.push(annee + '-' + pad(m));
+    return l;
+  }
+
+  var FORMES = [
+    { id: 'porte',     nom: 'Porte-à-porte' },
+    { id: 'public',    nom: 'Témoignage public' },
+    { id: 'informel',  nom: 'Témoignage informel' },
+    { id: 'nouvelle',  nom: 'Nouvelles visites' },
+    { id: 'cours',     nom: 'Cours biblique' },
+    { id: 'lettres',   nom: 'Lettres' },
+    { id: 'telephone', nom: 'Téléphone' },
+    { id: 'campagne',  nom: 'Campagne spéciale' }
+  ];
+  var nomForme = function (id) {
+    var f = FORMES.filter(function (x) { return x.id === id; })[0];
+    return f ? f.nom : id;
+  };
+
+  var STATUTS = {
+    rencontre: { nom: 'Première rencontre', classe: 'etiq-or' },
+    visite:    { nom: 'Nouvelle visite',    classe: 'etiq-accent' },
+    cours:     { nom: 'Cours biblique',     classe: 'etiq-accent' },
+    pause:     { nom: 'En pause',           classe: '' }
+  };
+
+  var TYPES = {
+    proclamateur: { nom: 'Proclamateur',          objectif: 0 },
+    auxiliaire:   { nom: 'Pionnier auxiliaire',   objectif: 30 },
+    permanent:    { nom: 'Pionnier permanent',    objectif: 50 },
+    special:      { nom: 'Pionnier spécial',      objectif: 100 }
+  };
+
+  /* =====================================================================
+     2. Les données
+     ===================================================================== */
+  var CLE = 'carnet-predication-v1';
+  var PAR_DEFAUT = {
+    version: 1,
+    profil: { nom: '', type: 'proclamateur', objectif: null, theme: 'auto' },
+    sessions: [],   /* { id, date, debut, fin, pause, formes[], note } */
+    contacts: [],   /* { id, nom, adresse, tel, statut, notes, creeLe } */
+    visites: [],    /* { id, contactId, date, minutes, sujet, publication, question, prochaine, prochaineHeure, notes } */
+    rapports: {},   /* "2026-09": { cours, heures, remarques, envoye, envoyeLe } */
+    chrono: null    /* { debut: "2026-09-13T09:12" } */
+  };
+
+  var S = charger();
+
+  function charger() {
+    var vierge = JSON.parse(JSON.stringify(PAR_DEFAUT));
+    try {
+      var brut = localStorage.getItem(CLE);
+      if (!brut) return vierge;
+      var d = JSON.parse(brut);
+      Object.keys(vierge).forEach(function (k) {
+        if (d[k] === undefined) d[k] = vierge[k];
+      });
+      d.profil = Object.assign({}, vierge.profil, d.profil || {});
+      return d;
+    } catch (err) {
+      console.warn('Lecture impossible, on repart à vide.', err);
+      return vierge;
+    }
+  }
+
+  function sauver() {
+    try {
+      localStorage.setItem(CLE, JSON.stringify(S));
+    } catch (err) {
+      toast("Enregistrement impossible (mémoire pleine ?)");
+      console.error(err);
+    }
+  }
+
+  /* ------- Calculs sur les données ------- */
+  function minutesSession(s) {
+    return Math.max(0, minutesEntre(s.debut, s.fin) - (Number(s.pause) || 0));
+  }
+  function sessionsDuMois(cle) {
+    return S.sessions.filter(function (s) { return moisCle(s.date) === cle; })
+                     .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.debut < b.debut ? -1 : 1); });
+  }
+  function totalMinutes(liste) {
+    return liste.reduce(function (t, s) { return t + minutesSession(s); }, 0);
+  }
+  function joursDistincts(liste) {
+    var v = {};
+    liste.forEach(function (s) { v[s.date] = 1; });
+    return Object.keys(v).length;
+  }
+  function visitesDuMois(cle) {
+    return S.visites.filter(function (v) { return moisCle(v.date) === cle; });
+  }
+  /* Cours bibliques dirigés dans le mois : personnes marquées « cours »
+     avec au moins une visite enregistrée ce mois-là. */
+  function coursDuMois(cle) {
+    var ids = {};
+    visitesDuMois(cle).forEach(function (v) { ids[v.contactId] = 1; });
+    return S.contacts.filter(function (c) { return c.statut === 'cours' && ids[c.id]; }).length;
+  }
+  function contactParId(id) {
+    return S.contacts.filter(function (c) { return c.id === id; })[0] || null;
+  }
+  function visitesDuContact(id) {
+    return S.visites.filter(function (v) { return v.contactId === id; })
+                    .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  }
+  function derniereVisite(id) { return visitesDuContact(id)[0] || null; }
+
+  /* Prochains rendez-vous, une entrée par personne, la plus proche d'abord. */
+  function prochainsRendezVous() {
+    var auj = aujourdhui(), parContact = {};
+    S.visites.forEach(function (v) {
+      if (!v.prochaine || v.prochaine < auj) return;
+      var actuel = parContact[v.contactId];
+      if (!actuel || v.prochaine < actuel.prochaine) parContact[v.contactId] = v;
+    });
+    return Object.keys(parContact).map(function (k) { return parContact[k]; })
+      .filter(function (v) { return contactParId(v.contactId); })
+      .sort(function (a, b) { return a.prochaine < b.prochaine ? -1 : 1; });
+  }
+
+  function objectifMensuel() {
+    if (S.profil.objectif !== null && S.profil.objectif !== undefined && S.profil.objectif !== '') {
+      return Number(S.profil.objectif);
+    }
+    return (TYPES[S.profil.type] || TYPES.proclamateur).objectif;
+  }
+
+  /* =====================================================================
+     3. État de l'interface
+     ===================================================================== */
+  var ui = {
+    vue: 'accueil',
+    moisJournal: moisCle(aujourdhui()),
+    moisRapport: moisCle(aujourdhui()),
+    jourChoisi: null,
+    contactOuvert: null,
+    recherche: '',
+    filtreStatut: 'tous',
+    formesChoisies: []
+  };
+
+  var TITRES = {
+    accueil:   ['Bienvenue', 'Accueil'],
+    journal:   ['Mes sorties', 'Journal'],
+    personnes: ['Mon territoire', 'Personnes'],
+    rapport:   ['À remettre', 'Rapport'],
+    reglages:  ['Mon carnet', 'Réglages']
+  };
+
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('visible'); }, 2600);
+  }
+
+  function aller(vue) {
+    ui.vue = vue;
+    $$('.vue').forEach(function (s) { s.hidden = s.id !== 'vue-' + vue; });
+    $$('.rail-lien').forEach(function (b) {
+      if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    $('#topbar-sur').textContent = TITRES[vue][0];
+    $('#topbar-titre').textContent = TITRES[vue][1];
+    window.scrollTo({ top: 0 });
+    rendre();
+  }
+
+  function rendre() {
+    if (ui.vue === 'accueil') rendreAccueil();
+    else if (ui.vue === 'journal') rendreJournal();
+    else if (ui.vue === 'personnes') rendrePersonnes();
+    else if (ui.vue === 'rapport') rendreRapport();
+    else if (ui.vue === 'reglages') rendreReglages();
+    majChronoPilule();
+  }
+
+  /* =====================================================================
+     4. Vue « Accueil »
+     ===================================================================== */
+  function rendreAccueil() {
+    var cle = moisCle(aujourdhui());
+    var mois = sessionsDuMois(cle);
+    var min = totalMinutes(mois);
+    var jours = joursDistincts(mois);
+    var cours = coursDuMois(cle);
+    var objectif = objectifMensuel();
+    var h = [];
+
+    h.push(blocChrono());
+
+    /* --- Objectif du mois --- */
+    if (objectif > 0) {
+      var pct = Math.min(100, Math.round((min / 60) / objectif * 100));
+      var circo = 2 * Math.PI * 40;
+      var restant = Math.max(0, objectif * 60 - min);
+      h.push(
+        '<div class="carte carte-pad objectif">' +
+          '<div class="anneau">' +
+            '<svg viewBox="0 0 92 92" aria-hidden="true">' +
+              '<circle class="piste" cx="46" cy="46" r="40"></circle>' +
+              '<circle class="jauge" cx="46" cy="46" r="40" stroke-dasharray="' +
+                (circo * pct / 100).toFixed(1) + ' ' + circo.toFixed(1) + '"></circle>' +
+            '</svg>' +
+            '<div class="anneau-txt">' + pct + '%</div>' +
+          '</div>' +
+          '<div class="objectif-txt">' +
+            '<h3>' + duree(min) + ' sur ' + objectif + ' h</h3>' +
+            '<p>' + (restant === 0
+              ? 'Objectif atteint pour ' + moisNom(cle) + '. Félicitations !'
+              : 'Encore ' + duree(restant) + ' d’ici la fin de ' + MOIS[Number(cle.split('-')[1]) - 1] + '.') +
+            '</p>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    /* --- Chiffres du mois --- */
+    h.push(
+      '<div class="stats">' +
+        stat(duree(min), 'ce mois-ci') +
+        stat(jours, jours > 1 ? 'jours de service' : 'jour de service') +
+        stat(visitesDuMois(cle).length, 'visites notées') +
+        stat(cours, cours > 1 ? 'cours bibliques' : 'cours biblique') +
+      '</div>'
+    );
+
+    /* --- À revoir --- */
+    var rdv = prochainsRendezVous().slice(0, 5);
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-cloche"/></svg><h2>À revoir</h2></div>');
+    if (!rdv.length) {
+      h.push(vide('i-cloche', 'Aucune visite prévue.',
+        'Quand vous notez une visite, indiquez la date du prochain passage : elle apparaîtra ici.'));
+    } else {
+      h.push('<div class="liste">');
+      rdv.forEach(function (v) {
+        var c = contactParId(v.contactId);
+        var d = new Date(v.prochaine + 'T12:00:00');
+        var joursRestants = Math.round((d - new Date(aujourdhui() + 'T12:00:00')) / 86400000);
+        var quand = joursRestants === 0 ? "aujourd'hui"
+                  : joursRestants === 1 ? 'demain'
+                  : 'dans ' + joursRestants + ' jours';
+        h.push(
+          '<button class="ligne" data-action="contact-ouvrir" data-id="' + c.id + '">' +
+            '<span class="ligne-pastille">' + pad(d.getDate()) + '<br>' + MOIS[d.getMonth()].slice(0, 3) + '</span>' +
+            '<span class="ligne-corps">' +
+              '<span class="ligne-titre">' + e(c.nom) + '</span>' +
+              '<span class="ligne-sous">' +
+                (v.question ? 'Question en suspens : ' + e(v.question)
+                            : (v.sujet ? 'Dernier sujet : ' + e(v.sujet) : 'À revoir')) +
+              '</span>' +
+            '</span>' +
+            '<span class="ligne-fin"><strong>' + quand + '</strong>' +
+              (v.prochaineHeure ? e(v.prochaineHeure) : '') + '</span>' +
+          '</button>'
+        );
+      });
+      h.push('</div>');
+    }
+    h.push('</div>');
+
+    /* --- Dernières sorties --- */
+    var dernieres = S.sessions.slice().sort(function (a, b) {
+      return (b.date + b.debut) < (a.date + a.debut) ? -1 : 1;
+    }).slice(0, 5);
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-journal"/></svg><h2>Dernières sorties</h2>' +
+      '<span class="espace"></span>' +
+      '<button class="btn btn-fantome btn-sm" data-action="nav" data-vue="journal">Tout voir</button></div>');
+    if (!dernieres.length) {
+      h.push(vide('i-journal', 'Le carnet est encore vide.',
+        'Appuyez sur « Commencer » ci-dessus, ou sur le bouton + pour noter une sortie déjà faite.'));
+    } else {
+      h.push('<div class="liste">' + dernieres.map(ligneSession).join('') + '</div>');
+    }
+    h.push('</div>');
+
+    $('#vue-accueil').innerHTML = h.join('');
+  }
+
+  function stat(valeur, libelle, note) {
+    return '<div class="stat"><div class="stat-val">' + e(valeur) + '</div>' +
+           '<div class="stat-lib">' + e(libelle) + '</div>' +
+           (note ? '<div class="stat-note">' + e(note) + '</div>' : '') + '</div>';
+  }
+
+  function vide(icone, titre, sous) {
+    return '<div class="vide"><svg class="ico"><use href="#' + icone + '"/></svg>' +
+           '<p>' + e(titre) + '</p>' + (sous ? '<p>' + e(sous) + '</p>' : '') + '</div>';
+  }
+
+  function blocChrono() {
+    if (S.chrono && S.chrono.debut) {
+      var debut = new Date(S.chrono.debut);
+      return '<div class="chrono">' +
+        '<div class="chrono-haut"><span class="point" style="width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block"></span> Sortie en cours</div>' +
+        '<div class="chrono-valeur" id="chrono-affichage">0 min</div>' +
+        '<div class="chrono-depuis">Commencée à ' + pad(debut.getHours()) + ':' + pad(debut.getMinutes()) + '</div>' +
+        '<div class="chrono-boutons">' +
+          '<button class="btn btn-blanc" data-action="chrono-stop"><svg class="ico plein"><use href="#i-stop"/></svg> Terminer</button>' +
+          '<button class="btn" data-action="chrono-annuler">Annuler</button>' +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="chrono">' +
+      '<div class="chrono-haut">Prêt à partir</div>' +
+      '<div class="chrono-valeur">' + maj(JOURS_LONGS[new Date().getDay()]) + '</div>' +
+      '<div class="chrono-depuis">Il est ' + heureMaintenant() + '. Lancez le compteur en partant, arrêtez-le en rentrant.</div>' +
+      '<div class="chrono-boutons">' +
+        '<button class="btn btn-blanc" data-action="chrono-start"><svg class="ico plein"><use href="#i-play"/></svg> Commencer</button>' +
+        '<button class="btn" data-action="session-nouvelle">Saisir à la main</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function ligneSession(s) {
+    var d = new Date(s.date + 'T12:00:00');
+    var formes = (s.formes || []).map(nomForme).join(' · ');
+    return '<button class="ligne" data-action="session-modifier" data-id="' + s.id + '">' +
+      '<span class="ligne-pastille">' + pad(d.getDate()) + '<br>' + MOIS[d.getMonth()].slice(0, 3) + '</span>' +
+      '<span class="ligne-corps">' +
+        '<span class="ligne-titre">' + e(s.debut) + ' – ' + e(s.fin) +
+          (Number(s.pause) ? ' <span class="etiq">−' + Number(s.pause) + ' min</span>' : '') + '</span>' +
+        '<span class="ligne-sous">' + (formes || dateMoyenne(s.date)) +
+          (s.note ? ' — ' + e(String(s.note).slice(0, 70)) + (String(s.note).length > 70 ? '…' : '') : '') +
+        '</span>' +
+      '</span>' +
+      '<span class="ligne-fin"><strong>' + duree(minutesSession(s)) + '</strong></span>' +
+    '</button>';
+  }
+
+  /* =====================================================================
+     5. Vue « Journal » (calendrier + liste)
+     ===================================================================== */
+  function rendreJournal() {
+    var cle = ui.moisJournal;
+    var mois = sessionsDuMois(cle);
+    var min = totalMinutes(mois);
+    var h = [];
+
+    /* --- Calendrier --- */
+    var parJour = {};
+    mois.forEach(function (s) { parJour[s.date] = (parJour[s.date] || 0) + minutesSession(s); });
+
+    var an = Number(cle.split('-')[0]), m = Number(cle.split('-')[1]) - 1;
+    var premier = new Date(an, m, 1);
+    var decalage = (premier.getDay() + 6) % 7;          /* semaine commençant lundi */
+    var nbJours = new Date(an, m + 1, 0).getDate();
+    var auj = aujourdhui();
+
+    h.push('<div class="carte">' +
+      '<div class="cal-tete">' +
+        '<span class="cal-mois">' + moisNom(cle) + '</span>' +
+        '<span class="cal-nav">' +
+          '<button class="btn btn-fantome btn-icone" data-action="mois-journal" data-pas="-1" aria-label="Mois précédent"><svg class="ico"><use href="#i-fleche-g"/></svg></button>' +
+          '<button class="btn btn-fantome btn-icone" data-action="mois-journal" data-pas="1" aria-label="Mois suivant"><svg class="ico"><use href="#i-fleche-d"/></svg></button>' +
+        '</span>' +
+      '</div><div class="cal-grille">');
+
+    JOURS_COURTS.forEach(function (j) { h.push('<div class="cal-jour-nom">' + j + '</div>'); });
+    for (var i = 0; i < decalage; i++) h.push('<div></div>');
+    for (var jour = 1; jour <= nbJours; jour++) {
+      var dj = an + '-' + pad(m + 1) + '-' + pad(jour);
+      var mn = parJour[dj] || 0;
+      var classes = 'cal-case' + (mn ? ' actif' : '') + (dj === auj ? ' auj' : '');
+      h.push('<button class="' + classes + '" data-action="jour" data-date="' + dj + '">' +
+        '<span>' + jour + '</span>' +
+        (mn ? '<span class="cal-min">' + dureeCourte(mn) + '</span>' : '') +
+      '</button>');
+    }
+    h.push('</div>' +
+      '<div class="cal-legende">' +
+        '<span><span class="cal-swatch"></span> Jour de prédication</span>' +
+        '<span>Appuyez sur un jour pour ajouter une sortie.</span>' +
+      '</div></div>');
+
+    /* --- Le total du mois, bien en évidence --- */
+    var nbJoursServis = joursDistincts(mois);
+    h.push('<div class="carte total-mois">' +
+      '<div class="total-bloc">' +
+        '<p class="total-lib">Total de ' + moisNom(cle) + '</p>' +
+        '<p class="total-val">' + duree(min) + '</p>' +
+        '<p class="total-sous">' + nbJoursServis + (nbJoursServis > 1 ? ' jours de service' : ' jour de service') +
+          ' · ' + mois.length + (mois.length > 1 ? ' sorties' : ' sortie') +
+          (nbJoursServis ? ' · ' + duree(min / nbJoursServis) + ' par jour' : '') + '</p>' +
+      '</div>' +
+      '<button class="total-arrondi" data-action="nav" data-vue="rapport">' +
+        '<span>à déclarer</span><strong>' + Math.round(min / 60) + ' h</strong>' +
+      '</button>' +
+    '</div>');
+
+    /* --- Liste détaillée --- */
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-journal"/></svg><h2>Le détail</h2>' +
+      '<span class="espace"></span>' +
+      '<button class="btn btn-contour btn-sm" data-action="session-nouvelle"><svg class="ico"><use href="#i-plus"/></svg> Ajouter</button></div>');
+    if (!mois.length) {
+      h.push(vide('i-journal', 'Aucune sortie en ' + moisNom(cle) + '.', 'Appuyez sur « Ajouter » pour en noter une.'));
+    } else {
+      h.push('<div class="liste">' + mois.slice().reverse().map(ligneSession).join('') + '</div>');
+    }
+    h.push('</div>');
+
+    $('#vue-journal').innerHTML = h.join('');
+  }
+
+  /* =====================================================================
+     6. Vue « Personnes »
+     ===================================================================== */
+  function rendrePersonnes() {
+    if (ui.contactOuvert) return rendreFiche(ui.contactOuvert);
+
+    var h = [];
+    h.push('<div class="recherche"><input type="search" id="champ-recherche" placeholder="Chercher un nom, une adresse, un sujet…" value="' + e(ui.recherche) + '" /></div>');
+
+    var compte = { tous: S.contacts.length };
+    Object.keys(STATUTS).forEach(function (k) {
+      compte[k] = S.contacts.filter(function (c) { return c.statut === k; }).length;
+    });
+    h.push('<div class="filtres">' +
+      puceFiltre('tous', 'Toutes', compte.tous) +
+      Object.keys(STATUTS).map(function (k) {
+        return puceFiltre(k, STATUTS[k].nom, compte[k]);
+      }).join('') +
+    '</div>');
+
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-personnes"/></svg><h2>Personnes rencontrées</h2>' +
+      '<span class="espace"></span>' +
+      '<button class="btn btn-contour btn-sm" data-action="contact-nouveau"><svg class="ico"><use href="#i-plus"/></svg> Ajouter</button></div>' +
+      '<div id="liste-personnes">' + htmlListePersonnes() + '</div></div>');
+
+    $('#vue-personnes').innerHTML = h.join('');
+
+    var champ = $('#champ-recherche');
+    champ.addEventListener('input', function () {
+      ui.recherche = champ.value;
+      $('#liste-personnes').innerHTML = htmlListePersonnes();
+    });
+  }
+
+  function puceFiltre(id, nom, n) {
+    return '<button class="puce" data-action="filtre" data-statut="' + id + '" aria-pressed="' +
+      (ui.filtreStatut === id) + '">' + e(nom) + (n ? ' · ' + n : '') + '</button>';
+  }
+
+  function htmlListePersonnes() {
+    var q = ui.recherche.trim().toLowerCase();
+    var liste = S.contacts.filter(function (c) {
+      if (ui.filtreStatut !== 'tous' && c.statut !== ui.filtreStatut) return false;
+      if (!q) return true;
+      var sujets = visitesDuContact(c.id).map(function (v) {
+        return [v.sujet, v.notes, v.publication, v.question].join(' ');
+      }).join(' ');
+      return (c.nom + ' ' + (c.adresse || '') + ' ' + (c.notes || '') + ' ' + (c.tel || '') + ' ' + sujets)
+        .toLowerCase().indexOf(q) !== -1;
+    });
+
+    liste.sort(function (a, b) {
+      var va = derniereVisite(a.id), vb = derniereVisite(b.id);
+      var da = va ? va.date : (a.creeLe || ''), db = vb ? vb.date : (b.creeLe || '');
+      return da < db ? 1 : da > db ? -1 : 0;
+    });
+
+    if (!liste.length) {
+      return vide('i-personnes',
+        S.contacts.length ? 'Personne ne correspond à cette recherche.' : 'Aucune personne notée pour l’instant.',
+        S.contacts.length ? '' : 'Ajoutez la première personne rencontrée : son nom, où elle habite, ce dont vous avez parlé.');
+    }
+
+    return '<div class="liste">' + liste.map(function (c) {
+      var v = derniereVisite(c.id);
+      var st = STATUTS[c.statut] || STATUTS.rencontre;
+      var nb = visitesDuContact(c.id).length;
+      return '<button class="ligne" data-action="contact-ouvrir" data-id="' + c.id + '">' +
+        '<span class="ligne-pastille' + (c.statut === 'cours' ? '' : ' or') + '">' +
+          e(c.nom.trim().charAt(0).toUpperCase() || '?') + '</span>' +
+        '<span class="ligne-corps">' +
+          '<span class="ligne-titre">' + e(c.nom) + '</span>' +
+          '<span class="ligne-sous">' +
+            (v && v.sujet ? e(v.sujet) : (c.adresse ? e(c.adresse) : 'Pas encore de visite notée')) +
+          '</span>' +
+          '<span class="etiqs"><span class="etiq ' + st.classe + '">' + e(st.nom) + '</span>' +
+            (nb ? '<span class="etiq">' + nb + (nb > 1 ? ' visites' : ' visite') + '</span>' : '') +
+          '</span>' +
+        '</span>' +
+        '<span class="ligne-fin">' + (v ? '<strong>' + dateMoyenne(v.date) + '</strong>' : '') + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  function rendreFiche(id) {
+    var c = contactParId(id);
+    if (!c) { ui.contactOuvert = null; return rendrePersonnes(); }
+    var visites = visitesDuContact(id);
+    var st = STATUTS[c.statut] || STATUTS.rencontre;
+    var h = [];
+
+    h.push('<div class="actions-rangee">' +
+      '<button class="btn btn-fantome btn-sm" data-action="fiche-retour"><svg class="ico"><use href="#i-retour"/></svg> Toutes les personnes</button>' +
+    '</div>');
+
+    h.push('<div class="carte">' +
+      '<div class="fiche-tete">' +
+        '<div class="fiche-init">' + e(c.nom.trim().charAt(0).toUpperCase() || '?') + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<h2>' + e(c.nom) + '</h2>' +
+          '<p class="fiche-meta">' + (c.adresse ? e(c.adresse) : 'Adresse non renseignée') +
+            (c.tel ? ' · ' + e(c.tel) : '') + '</p>' +
+          '<div class="etiqs"><span class="etiq ' + st.classe + '">' + e(st.nom) + '</span>' +
+            '<span class="etiq">' + visites.length + (visites.length > 1 ? ' visites' : ' visite') + '</span></div>' +
+        '</div>' +
+        '<button class="btn btn-fantome btn-icone" data-action="contact-modifier" data-id="' + c.id + '" aria-label="Modifier"><svg class="ico"><use href="#i-crayon"/></svg></button>' +
+      '</div>' +
+      (c.notes ? '<div style="padding:0 18px 16px"><p class="note-aide">' + e(c.notes) + '</p></div>' : '') +
+    '</div>');
+
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-livre"/></svg><h2>Historique des visites</h2>' +
+      '<span class="espace"></span>' +
+      '<button class="btn btn-contour btn-sm" data-action="visite-nouvelle" data-contact="' + c.id + '"><svg class="ico"><use href="#i-plus"/></svg> Visite</button></div>');
+
+    if (!visites.length) {
+      h.push(vide('i-livre', 'Aucune visite notée.', 'Notez ce dont vous avez parlé pour pouvoir reprendre la conversation là où elle s’est arrêtée.'));
+    } else {
+      h.push('<div class="chrono-visites">');
+      visites.forEach(function (v) {
+        h.push('<div class="visite-bloc">' +
+          '<div class="visite-date">' + maj(dateLongue(v.date)) + (v.minutes ? ' · ' + duree(v.minutes) : '') + '</div>' +
+          '<div class="visite-sujet">' + (v.sujet ? e(v.sujet) : 'Visite') + '</div>' +
+          (v.notes ? '<div class="visite-detail">' + e(v.notes) + '</div>' : '') +
+          (v.publication ? '<div class="visite-detail">Laissé : ' + e(v.publication) + '</div>' : '') +
+          (v.question ? '<div class="visite-detail">Question en suspens : ' + e(v.question) + '</div>' : '') +
+          (v.prochaine ? '<div class="etiqs"><span class="etiq etiq-accent">Revenir le ' + dateMoyenne(v.prochaine) +
+              (v.prochaineHeure ? ' à ' + e(v.prochaineHeure) : '') + '</span></div>' : '') +
+          '<div class="visite-actions">' +
+            '<button class="btn btn-fantome btn-sm" data-action="visite-modifier" data-id="' + v.id + '"><svg class="ico"><use href="#i-crayon"/></svg> Modifier</button>' +
+          '</div>' +
+        '</div>');
+      });
+      h.push('</div>');
+    }
+    h.push('</div>');
+
+    h.push('<div class="actions-rangee no-print">' +
+      '<button class="btn btn-danger-doux btn-sm" data-action="contact-supprimer" data-id="' + c.id + '"><svg class="ico"><use href="#i-poubelle"/></svg> Supprimer cette personne</button>' +
+    '</div>');
+
+    $('#vue-personnes').innerHTML = h.join('');
+  }
+
+  /* =====================================================================
+     7. Vue « Rapport »
+     ===================================================================== */
+  function donneesRapport(cle) {
+    var mois = sessionsDuMois(cle);
+    var min = totalMinutes(mois);
+    var r = S.rapports[cle] || {};
+    return {
+      cle: cle,
+      minutes: min,
+      heuresAuto: Math.round(min / 60),
+      heures: (r.heures === undefined || r.heures === null || r.heures === '') ? Math.round(min / 60) : Number(r.heures),
+      coursAuto: coursDuMois(cle),
+      cours: (r.cours === undefined || r.cours === null || r.cours === '') ? coursDuMois(cle) : Number(r.cours),
+      participe: mois.length > 0,
+      remarques: r.remarques || '',
+      envoye: !!r.envoye,
+      envoyeLe: r.envoyeLe || '',
+      jours: joursDistincts(mois)
+    };
+  }
+
+  function rendreRapport() {
+    var cle = ui.moisRapport;
+    var d = donneesRapport(cle);
+    var h = [];
+
+    h.push('<div class="carte no-print"><div class="cal-tete">' +
+      '<span class="cal-mois">' + moisNom(cle) + '</span>' +
+      '<span class="cal-nav">' +
+        '<button class="btn btn-fantome btn-icone" data-action="mois-rapport" data-pas="-1" aria-label="Mois précédent"><svg class="ico"><use href="#i-fleche-g"/></svg></button>' +
+        '<button class="btn btn-fantome btn-icone" data-action="mois-rapport" data-pas="1" aria-label="Mois suivant"><svg class="ico"><use href="#i-fleche-d"/></svg></button>' +
+      '</span></div>' +
+      '<div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:14px">' +
+        '<div class="grille-2">' +
+          '<label class="champ"><span>Heures à déclarer</span>' +
+            '<input type="number" id="r-heures" min="0" step="1" value="' + d.heures + '" /></label>' +
+          '<label class="champ"><span>Cours bibliques</span>' +
+            '<input type="number" id="r-cours" min="0" step="1" value="' + d.cours + '" /></label>' +
+        '</div>' +
+        '<p class="note-aide">Calculé depuis le journal : <strong>' + duree(d.minutes) + '</strong> sur ' +
+          d.jours + (d.jours > 1 ? ' jours' : ' jour') + ', soit ' + d.heuresAuto + ' h arrondies' +
+          (d.coursAuto ? ', et ' + d.coursAuto + (d.coursAuto > 1 ? ' cours bibliques' : ' cours biblique') : '') +
+          '. Vous pouvez corriger les deux cases ci-dessus si besoin.</p>' +
+        '<label class="champ"><span>Remarques pour le secrétaire</span>' +
+          '<textarea id="r-remarques" rows="2" placeholder="Facultatif">' + e(d.remarques) + '</textarea></label>' +
+        '<label class="bascule"><input type="checkbox" id="r-envoye"' + (d.envoye ? ' checked' : '') + ' />' +
+          '<span class="bascule-txt">Rapport remis' +
+          '<small>' + (d.envoye && d.envoyeLe ? 'Coché le ' + dateLongue(d.envoyeLe) : 'Cochez une fois le rapport transmis.') + '</small></span></label>' +
+      '</div></div>');
+
+    /* --- La feuille imprimable --- */
+    h.push(htmlFeuille(d));
+
+    h.push('<div class="actions-rangee no-print">' +
+      '<button class="btn btn-plein" data-action="rapport-copier"><svg class="ico"><use href="#i-copie"/></svg> Copier le texte</button>' +
+      '<button class="btn btn-contour" data-action="rapport-imprimer"><svg class="ico"><use href="#i-imprimer"/></svg> Imprimer / PDF</button>' +
+    '</div>');
+
+    /* --- Bilan de l'année de service --- */
+    var annee = anneeService(cle);
+    var moisAnnee = moisDeLAnneeService(annee);
+    var totaux = moisAnnee.map(function (m) { return totalMinutes(sessionsDuMois(m)); });
+    var totalAnnee = totaux.reduce(function (a, b) { return a + b; }, 0);
+    var maxi = Math.max.apply(null, totaux.concat([1]));
+    var moisEcoules = moisAnnee.filter(function (m, i) { return totaux[i] > 0; }).length;
+
+    h.push('<div class="carte no-print">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-rapport"/></svg>' +
+      '<h2>Année de service ' + (annee - 1) + '–' + annee + '</h2></div>' +
+      '<div style="padding:14px 18px 4px" class="stats">' +
+        stat(duree(totalAnnee), 'depuis septembre') +
+        stat(moisEcoules ? duree(totalAnnee / moisEcoules) : '—', 'par mois en moyenne') +
+        stat(S.contacts.filter(function (c) { return c.statut === 'cours'; }).length, 'cours en cours') +
+        stat(S.visites.filter(function (v) { return anneeService(moisCle(v.date)) === annee; }).length, 'visites notées') +
+      '</div>' +
+      '<div class="bilan-annee" style="padding:14px 0 8px">' +
+        moisAnnee.map(function (m, i) {
+          return '<div class="bilan-ligne">' +
+            '<span class="bilan-mois">' + MOIS[Number(m.split('-')[1]) - 1] + '</span>' +
+            '<span class="bilan-barre"><i style="width:' + Math.round(totaux[i] / maxi * 100) + '%"></i></span>' +
+            '<span class="bilan-val">' + (totaux[i] ? duree(totaux[i]) : '—') + '</span>' +
+          '</div>';
+        }).join('') +
+      '</div></div>');
+
+    $('#vue-rapport').innerHTML = h.join('');
+
+    /* Les champs modifiables mettent la feuille à jour au fil de la frappe. */
+    ['r-heures', 'r-cours', 'r-remarques'].forEach(function (id) {
+      $('#' + id).addEventListener('input', function () { majRapport(false); });
+    });
+    $('#r-envoye').addEventListener('change', function () { majRapport(true); });
+  }
+
+  function htmlFeuille(d) {
+    return '<div class="feuille" id="feuille">' +
+      '<div class="feuille-entete">' +
+        '<h2>Rapport d’activité</h2>' +
+        '<p>' + moisNom(d.cle) + (S.profil.nom ? ' — ' + e(S.profil.nom) : '') + '</p>' +
+      '</div>' +
+      '<dl class="feuille-lignes">' +
+        '<div class="feuille-ligne"><dt>A participé au ministère</dt><dd class="txt" id="f-participe">' +
+          (d.participe ? 'Oui' : 'Non') + '</dd></div>' +
+        '<div class="feuille-ligne"><dt>Cours bibliques</dt><dd id="f-cours">' + d.cours + '</dd></div>' +
+        '<div class="feuille-ligne"><dt>Heures</dt><dd id="f-heures">' + d.heures + '</dd></div>' +
+        (S.profil.type !== 'proclamateur'
+          ? '<div class="feuille-ligne"><dt>Service</dt><dd class="txt">' + e(TYPES[S.profil.type].nom) + '</dd></div>'
+          : '') +
+        '<div class="feuille-ligne"><dt>Remarques</dt><dd class="txt" id="f-remarques">' +
+          (d.remarques ? e(d.remarques) : '—') + '</dd></div>' +
+      '</dl>' +
+      '<div class="feuille-pied">Relevé détaillé : ' + duree(d.minutes) + ' sur ' + d.jours +
+        (d.jours > 1 ? ' jours' : ' jour') + ' de service.</div>' +
+    '</div>';
+  }
+
+  function majRapport(redessiner) {
+    var cle = ui.moisRapport;
+    var r = S.rapports[cle] || {};
+    r.heures = $('#r-heures').value;
+    r.cours = $('#r-cours').value;
+    r.remarques = $('#r-remarques').value;
+    var coche = $('#r-envoye').checked;
+    if (coche && !r.envoye) r.envoyeLe = aujourdhui();
+    if (!coche) r.envoyeLe = '';
+    r.envoye = coche;
+    S.rapports[cle] = r;
+    sauver();
+
+    if (redessiner) { rendreRapport(); return; }
+    var d = donneesRapport(cle);
+    $('#f-cours').textContent = d.cours;
+    $('#f-heures').textContent = d.heures;
+    $('#f-remarques').textContent = d.remarques || '—';
+  }
+
+  function texteRapport(d) {
+    var l = ['Rapport d’activité — ' + moisNom(d.cle)];
+    if (S.profil.nom) l.push('Nom : ' + S.profil.nom);
+    l.push('A participé au ministère : ' + (d.participe ? 'oui' : 'non'));
+    l.push('Cours bibliques : ' + d.cours);
+    l.push('Heures : ' + d.heures);
+    if (S.profil.type !== 'proclamateur') l.push('Service : ' + TYPES[S.profil.type].nom);
+    if (d.remarques) l.push('Remarques : ' + d.remarques);
+    return l.join('\n');
+  }
+
+  /* =====================================================================
+     8. Vue « Réglages »
+     ===================================================================== */
+  function rendreReglages() {
+    var h = [];
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-personnes"/></svg><h2>Mon profil</h2></div>' +
+      '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">' +
+        '<label class="champ"><span>Nom (apparaît sur le rapport)</span>' +
+          '<input type="text" id="p-nom" value="' + e(S.profil.nom) + '" placeholder="Votre nom" /></label>' +
+        '<label class="champ"><span>Situation dans le service</span>' +
+          '<select id="p-type">' + Object.keys(TYPES).map(function (k) {
+            return '<option value="' + k + '"' + (S.profil.type === k ? ' selected' : '') + '>' + TYPES[k].nom + '</option>';
+          }).join('') + '</select></label>' +
+        '<label class="champ"><span>Objectif d’heures par mois</span>' +
+          '<input type="number" id="p-objectif" min="0" step="1" value="' +
+            (S.profil.objectif === null || S.profil.objectif === undefined ? '' : S.profil.objectif) +
+            '" placeholder="' + (TYPES[S.profil.type] || TYPES.proclamateur).objectif + ' (par défaut)" /></label>' +
+        '<p class="note-aide">Laissez vide pour utiliser l’objectif habituel de votre situation. Mettez 0 pour ne pas afficher de jauge.</p>' +
+      '</div></div>');
+
+    var poids = JSON.stringify(S).length;
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-rapport"/></svg><h2>Sauvegarde</h2></div>' +
+      '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">' +
+        '<p class="note-aide">Vos données ne quittent jamais cet appareil. Faites une sauvegarde de temps en temps : ' +
+          'le fichier obtenu permet de tout retrouver sur un autre téléphone ou après un nettoyage du navigateur.</p>' +
+        '<div class="actions-rangee">' +
+          '<button class="btn btn-plein" data-action="exporter">Enregistrer une sauvegarde</button>' +
+          '<button class="btn btn-contour" data-action="importer">Restaurer un fichier</button>' +
+        '</div>' +
+        '<p style="font-size:12.5px;color:var(--encre-doux)">' +
+          S.sessions.length + ' sorties · ' + S.contacts.length + ' personnes · ' + S.visites.length +
+          ' visites · ' + (poids / 1024).toFixed(1) + ' ko</p>' +
+        '<input type="file" id="fichier-import" accept="application/json,.json" hidden />' +
+      '</div></div>');
+
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-reglages"/></svg><h2>Apparence</h2></div>' +
+      '<div style="padding:16px 18px">' +
+        '<div class="puces">' +
+          ['auto', 'clair', 'sombre'].map(function (t) {
+            return '<button class="puce" data-action="theme-choix" data-theme="' + t + '" aria-pressed="' +
+              (S.profil.theme === t) + '">' +
+              { auto: 'Automatique', clair: 'Clair', sombre: 'Sombre' }[t] + '</button>';
+          }).join('') +
+        '</div></div></div>');
+
+    h.push('<div class="carte">' +
+      '<div class="carte-tete"><svg class="ico"><use href="#i-poubelle"/></svg><h2>Tout effacer</h2></div>' +
+      '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">' +
+        '<p style="font-size:13.5px;color:var(--encre-doux)">Efface définitivement toutes les sorties, les personnes et les visites de cet appareil. Faites une sauvegarde d’abord.</p>' +
+        '<div><button class="btn btn-danger-doux" data-action="effacer">Effacer toutes mes données</button></div>' +
+      '</div></div>');
+
+    h.push('<p style="font-size:12.5px;color:var(--encre-doux);text-align:center;padding:4px 10px 10px">' +
+      'Carnet de prédication — application locale, sans compte et sans connexion.</p>');
+
+    $('#vue-reglages').innerHTML = h.join('');
+
+    $('#p-nom').addEventListener('input', function () { S.profil.nom = this.value; sauver(); });
+    $('#p-type').addEventListener('change', function () { S.profil.type = this.value; sauver(); rendreReglages(); });
+    $('#p-objectif').addEventListener('input', function () {
+      S.profil.objectif = this.value === '' ? null : Number(this.value);
+      sauver();
+    });
+    $('#fichier-import').addEventListener('change', importerFichier);
+  }
+
+  /* =====================================================================
+     9. Les fenêtres (sorties, personnes, visites)
+     ===================================================================== */
+  function ouvrirSession(session, prefill) {
+    var f = $('#f-session');
+    f.reset();
+    var s = session || {};
+    $('#dlg-session-titre').textContent = session ? 'Modifier la sortie' : 'Noter une sortie';
+    f.elements.id.value = s.id || '';
+    f.date.value = s.date || (prefill && prefill.date) || aujourdhui();
+    f.debut.value = s.debut || (prefill && prefill.debut) || '';
+    f.fin.value = s.fin || (prefill && prefill.fin) || '';
+    f.pause.value = s.pause || '';
+    f.note.value = s.note || '';
+    ui.formesChoisies = (s.formes || (prefill && prefill.formes) || []).slice();
+
+    $('#puces-formes').innerHTML = FORMES.map(function (x) {
+      return '<button type="button" class="puce" data-forme="' + x.id + '" aria-pressed="' +
+        (ui.formesChoisies.indexOf(x.id) !== -1) + '">' + x.nom + '</button>';
+    }).join('');
+
+    $('[data-action="session-supprimer-modale"]').hidden = !session;
+    majApercuDuree();
+    $('#dlg-session').showModal();
+  }
+
+  function majApercuDuree() {
+    var f = $('#f-session');
+    var min = minutesEntre(f.debut.value, f.fin.value) - (Number(f.pause.value) || 0);
+    $('#apercu-duree').textContent = (f.debut.value && f.fin.value)
+      ? 'Durée retenue : ' + duree(min)
+      : 'Durée : —';
+  }
+
+  function ouvrirContact(contact) {
+    var f = $('#f-contact');
+    f.reset();
+    var c = contact || {};
+    $('#dlg-contact-titre').textContent = contact ? 'Modifier la personne' : 'Nouvelle personne';
+    f.elements.id.value = c.id || '';
+    f.nom.value = c.nom || '';
+    f.adresse.value = c.adresse || '';
+    f.tel.value = c.tel || '';
+    f.statut.value = c.statut || 'rencontre';
+    f.notes.value = c.notes || '';
+    $('[data-action="contact-supprimer-modale"]').hidden = !contact;
+    $('#dlg-contact').showModal();
+  }
+
+  function ouvrirVisite(visite, contactId) {
+    if (!S.contacts.length) {
+      toast('Ajoutez d’abord une personne.');
+      ouvrirContact(null);
+      return;
+    }
+    var f = $('#f-visite');
+    f.reset();
+    var v = visite || {};
+    $('#dlg-visite-titre').textContent = visite ? 'Modifier la visite' : 'Noter une visite';
+    $('#select-contact').innerHTML = S.contacts.slice().sort(function (a, b) {
+      return a.nom.localeCompare(b.nom, 'fr');
+    }).map(function (c) {
+      return '<option value="' + c.id + '">' + e(c.nom) + (c.adresse ? ' — ' + e(c.adresse) : '') + '</option>';
+    }).join('');
+
+    f.elements.id.value = v.id || '';
+    f.contactId.value = v.contactId || contactId || S.contacts[0].id;
+    f.date.value = v.date || aujourdhui();
+    f.minutes.value = v.minutes || '';
+    f.sujet.value = v.sujet || '';
+    f.publication.value = v.publication || '';
+    f.question.value = v.question || '';
+    f.prochaine.value = v.prochaine || '';
+    f.prochaineHeure.value = v.prochaineHeure || '';
+    f.notes.value = v.notes || '';
+    $('[data-action="visite-supprimer-modale"]').hidden = !visite;
+    $('#dlg-visite').showModal();
+  }
+
+  /* =====================================================================
+     10. Le chronomètre
+     ===================================================================== */
+  function minutesChrono() {
+    if (!S.chrono || !S.chrono.debut) return 0;
+    return Math.floor((Date.now() - new Date(S.chrono.debut).getTime()) / 60000);
+  }
+
+  function ticChrono() {
+    if (!S.chrono || !S.chrono.debut) return;
+    var total = Math.floor((Date.now() - new Date(S.chrono.debut).getTime()) / 1000);
+    var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+    var txt = h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
+    var aff = $('#chrono-affichage');
+    if (aff) aff.textContent = txt;
+    var pil = $('#chrono-tic');
+    if (pil) pil.textContent = h > 0 ? h + ' h ' + pad(m) : m + ' min';
+  }
+
+  function majChronoPilule() {
+    var p = $('#chrono-pilule');
+    p.hidden = !(S.chrono && S.chrono.debut);
+    ticChrono();
+  }
+
+  /* =====================================================================
+     11. Sauvegarde / restauration
+     ===================================================================== */
+  /* Dans une page publiée, un lien <a download> est inerte : on passe alors
+     par la capacité « downloads » de l'hôte. En local, le lien suffit. */
+  var promesseTelechargement = (window.claude && typeof window.claude.use === 'function')
+    ? window.claude.use('downloads').catch(function () { return null; })
+    : Promise.resolve(null);
+
+  function exporter() {
+    var nom = 'carnet-predication-' + aujourdhui() + '.json';
+    var texte = JSON.stringify(S, null, 2);
+    promesseTelechargement.then(function (dl) {
+      if (dl && typeof dl.save === 'function') {
+        dl.save({ filename: nom, data: texte }).then(
+          function () { toast('Sauvegarde enregistrée : ' + nom); },
+          function (err) {
+            if (err && err.code === 'declined') return;
+            toast('Téléchargement impossible sur cet appareil.');
+          }
+        );
+        return;
+      }
+      var blob = new Blob([texte], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nom;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast('Sauvegarde enregistrée : ' + nom);
+    });
+  }
+
+  function importerFichier(ev) {
+    var fichier = ev.target.files && ev.target.files[0];
+    if (!fichier) return;
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      try {
+        var d = JSON.parse(lecteur.result);
+        if (!d || !Array.isArray(d.sessions)) throw new Error('format');
+        if (!confirm('Remplacer les données actuelles par celles du fichier ?\n\n' +
+              (d.sessions.length) + ' sorties, ' + ((d.contacts || []).length) + ' personnes.')) return;
+        S = Object.assign(JSON.parse(JSON.stringify(PAR_DEFAUT)), d);
+        S.profil = Object.assign({}, PAR_DEFAUT.profil, d.profil || {});
+        sauver();
+        appliquerTheme();
+        ui.contactOuvert = null;
+        aller('accueil');
+        toast('Carnet restauré.');
+      } catch (err) {
+        toast('Ce fichier n’est pas une sauvegarde valide.');
+      }
+    };
+    lecteur.readAsText(fichier);
+    ev.target.value = '';
+  }
+
+  /* =====================================================================
+     12. Thème
+     ===================================================================== */
+  function appliquerTheme() {
+    var t = S.profil.theme || 'auto';
+    /* Attribut distinct de celui de la page hôte, pour ne pas l'écraser. */
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme-carnet');
+    else document.documentElement.setAttribute('data-theme-carnet', t);
+  }
+
+  /* =====================================================================
+     13. Les évènements
+     ===================================================================== */
+  document.addEventListener('click', function (ev) {
+    var cible = ev.target.closest('[data-action], [data-fermer], [data-forme]');
+    if (!cible) return;
+
+    /* Puces « forme de prédication » dans la fenêtre des sorties */
+    if (cible.dataset.forme) {
+      var id = cible.dataset.forme;
+      var i = ui.formesChoisies.indexOf(id);
+      if (i === -1) ui.formesChoisies.push(id); else ui.formesChoisies.splice(i, 1);
+      cible.setAttribute('aria-pressed', i === -1);
+      return;
+    }
+
+    if (cible.hasAttribute('data-fermer')) {
+      var dlg = cible.closest('dialog');
+      if (dlg) dlg.close('annuler');
+      return;
+    }
+
+    var a = cible.dataset.action;
+
+    if (a === 'nav') { ui.contactOuvert = null; aller(cible.dataset.vue); }
+
+    else if (a === 'theme') {
+      var ordre = ['auto', 'clair', 'sombre'];
+      S.profil.theme = ordre[(ordre.indexOf(S.profil.theme || 'auto') + 1) % 3];
+      sauver(); appliquerTheme();
+      toast('Thème : ' + { auto: 'automatique', clair: 'clair', sombre: 'sombre' }[S.profil.theme]);
+      if (ui.vue === 'reglages') rendreReglages();
+    }
+    else if (a === 'theme-choix') { S.profil.theme = cible.dataset.theme; sauver(); appliquerTheme(); rendreReglages(); }
+
+    /* --- Chronomètre --- */
+    else if (a === 'chrono-start') {
+      S.chrono = { debut: new Date().toISOString() };
+      sauver(); rendre();
+      toast('Bon service ! Le compteur tourne.');
+    }
+    else if (a === 'chrono-annuler') {
+      if (!confirm('Annuler cette sortie sans l’enregistrer ?')) return;
+      S.chrono = null; sauver(); rendre();
+    }
+    else if (a === 'chrono-stop') {
+      var debut = new Date(S.chrono.debut);
+      var prefill = {
+        date: iso(debut),
+        debut: pad(debut.getHours()) + ':' + pad(debut.getMinutes()),
+        fin: heureMaintenant()
+      };
+      S.chrono = null; sauver(); rendre();
+      ouvrirSession(null, prefill);
+    }
+
+    /* --- Sorties --- */
+    else if (a === 'session-nouvelle') ouvrirSession(null, null);
+    else if (a === 'session-modifier') {
+      ouvrirSession(S.sessions.filter(function (s) { return s.id === cible.dataset.id; })[0]);
+    }
+    else if (a === 'session-supprimer-modale') {
+      var idS = $('#f-session').elements.id.value;
+      if (!confirm('Supprimer cette sortie ?')) return;
+      S.sessions = S.sessions.filter(function (s) { return s.id !== idS; });
+      sauver(); $('#dlg-session').close('annuler'); rendre(); toast('Sortie supprimée.');
+    }
+    else if (a === 'jour') {
+      ui.jourChoisi = cible.dataset.date;
+      ouvrirSession(null, { date: cible.dataset.date });
+    }
+    else if (a === 'mois-journal') { ui.moisJournal = moisDecale(ui.moisJournal, Number(cible.dataset.pas)); rendreJournal(); }
+    else if (a === 'mois-rapport') { ui.moisRapport = moisDecale(ui.moisRapport, Number(cible.dataset.pas)); rendreRapport(); }
+
+    /* --- Personnes --- */
+    else if (a === 'contact-nouveau') ouvrirContact(null);
+    else if (a === 'contact-modifier') ouvrirContact(contactParId(cible.dataset.id));
+    else if (a === 'contact-ouvrir') { ui.contactOuvert = cible.dataset.id; aller('personnes'); }
+    else if (a === 'fiche-retour') { ui.contactOuvert = null; rendrePersonnes(); }
+    else if (a === 'filtre') { ui.filtreStatut = cible.dataset.statut; rendrePersonnes(); }
+    else if (a === 'contact-supprimer' || a === 'contact-supprimer-modale') {
+      var idC = a === 'contact-supprimer' ? cible.dataset.id : $('#f-contact').elements.id.value;
+      var c = contactParId(idC);
+      var nbV = visitesDuContact(idC).length;
+      if (!confirm('Supprimer ' + (c ? c.nom : 'cette personne') +
+          (nbV ? ' et ses ' + nbV + ' visites' : '') + ' ?')) return;
+      S.contacts = S.contacts.filter(function (x) { return x.id !== idC; });
+      S.visites = S.visites.filter(function (v) { return v.contactId !== idC; });
+      ui.contactOuvert = null;
+      sauver();
+      if (a === 'contact-supprimer-modale') $('#dlg-contact').close('annuler');
+      rendrePersonnes(); toast('Personne supprimée.');
+    }
+
+    /* --- Visites --- */
+    else if (a === 'visite-nouvelle') ouvrirVisite(null, cible.dataset.contact);
+    else if (a === 'visite-modifier') {
+      ouvrirVisite(S.visites.filter(function (v) { return v.id === cible.dataset.id; })[0]);
+    }
+    else if (a === 'visite-supprimer-modale') {
+      var idV = $('#f-visite').elements.id.value;
+      if (!confirm('Supprimer cette visite ?')) return;
+      S.visites = S.visites.filter(function (v) { return v.id !== idV; });
+      sauver(); $('#dlg-visite').close('annuler'); rendre(); toast('Visite supprimée.');
+    }
+
+    /* --- Rapport --- */
+    else if (a === 'rapport-copier') {
+      var txt = texteRapport(donneesRapport(ui.moisRapport));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast('Rapport copié.'); },
+          function () { promptCopie(txt); });
+      } else promptCopie(txt);
+    }
+    else if (a === 'rapport-imprimer') window.print();
+
+    /* --- Réglages --- */
+    else if (a === 'exporter') exporter();
+    else if (a === 'importer') $('#fichier-import').click();
+    else if (a === 'effacer') {
+      if (!confirm('Effacer définitivement TOUTES les données de ce carnet ?')) return;
+      if (!confirm('Dernière vérification : cette action est irréversible. Continuer ?')) return;
+      S = JSON.parse(JSON.stringify(PAR_DEFAUT));
+      sauver(); appliquerTheme(); ui.contactOuvert = null; aller('accueil');
+      toast('Carnet remis à zéro.');
+    }
+  });
+
+  function promptCopie(txt) {
+    window.prompt('Copiez le texte ci-dessous :', txt);
+  }
+
+  /* --- Formulaire : une sortie --- */
+  $('#f-session').addEventListener('submit', function () {
+    var f = this;
+    var donnees = {
+      date: f.date.value,
+      debut: f.debut.value,
+      fin: f.fin.value,
+      pause: Number(f.pause.value) || 0,
+      formes: ui.formesChoisies.slice(),
+      note: f.note.value.trim()
+    };
+    if (f.elements.id.value) {
+      S.sessions = S.sessions.map(function (s) {
+        return s.id === f.elements.id.value ? Object.assign({}, s, donnees) : s;
+      });
+    } else {
+      donnees.id = uid();
+      S.sessions.push(donnees);
+    }
+    sauver();
+    rendre();
+    toast(duree(minutesSession(donnees)) + ' enregistrées.');
+  });
+
+  ['debut', 'fin', 'pause'].forEach(function (n) {
+    $('#f-session')[n].addEventListener('input', majApercuDuree);
+  });
+
+  /* --- Formulaire : une personne --- */
+  $('#f-contact').addEventListener('submit', function () {
+    var f = this;
+    var donnees = {
+      nom: f.nom.value.trim(),
+      adresse: f.adresse.value.trim(),
+      tel: f.tel.value.trim(),
+      statut: f.statut.value,
+      notes: f.notes.value.trim()
+    };
+    if (f.elements.id.value) {
+      S.contacts = S.contacts.map(function (c) {
+        return c.id === f.elements.id.value ? Object.assign({}, c, donnees) : c;
+      });
+    } else {
+      donnees.id = uid();
+      donnees.creeLe = aujourdhui();
+      S.contacts.push(donnees);
+      ui.contactOuvert = donnees.id;
+      ui.vue = 'personnes';
+    }
+    sauver();
+    aller('personnes');
+    toast('Fiche enregistrée.');
+  });
+
+  /* --- Formulaire : une visite --- */
+  $('#f-visite').addEventListener('submit', function () {
+    var f = this;
+    var donnees = {
+      contactId: f.contactId.value,
+      date: f.date.value,
+      minutes: Number(f.minutes.value) || 0,
+      sujet: f.sujet.value.trim(),
+      publication: f.publication.value.trim(),
+      question: f.question.value.trim(),
+      prochaine: f.prochaine.value,
+      prochaineHeure: f.prochaineHeure.value,
+      notes: f.notes.value.trim()
+    };
+    if (f.elements.id.value) {
+      S.visites = S.visites.map(function (v) {
+        return v.id === f.elements.id.value ? Object.assign({}, v, donnees) : v;
+      });
+    } else {
+      donnees.id = uid();
+      S.visites.push(donnees);
+      /* Une personne visitée une deuxième fois n'est plus une « première rencontre ». */
+      var c = contactParId(donnees.contactId);
+      if (c && c.statut === 'rencontre' && visitesDuContact(c.id).length > 1) c.statut = 'visite';
+    }
+    sauver();
+    rendre();
+    toast('Visite enregistrée.');
+  });
+
+  /* --- Fermeture des fenêtres : on redessine --- */
+  $$('dialog').forEach(function (d) {
+    d.addEventListener('close', function () { rendre(); });
+  });
+
+  /* =====================================================================
+     14. Démarrage
+     ===================================================================== */
+  appliquerTheme();
+  aller('accueil');
+  setInterval(ticChrono, 1000);
+  ticChrono();
+
+  /* Le compteur reste juste même après avoir fermé l'onglet. */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { S = charger(); appliquerTheme(); rendre(); }
+  });
+})();
+
+</script>

@@ -1,0 +1,15 @@
+{
+  "name": "Carnet de prédication",
+  "short_name": "Carnet",
+  "description": "Carnet personnel pour noter ses heures de prédication, ses sorties et les personnes rencontrées.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f2ec",
+  "theme_color": "#2f6f62",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
