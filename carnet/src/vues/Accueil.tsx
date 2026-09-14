@@ -4,7 +4,7 @@ import { Ico } from '../composants/Icones'
 import { Carte, LigneSortie, PastilleDate, Stat, TeteCarte, Vide } from '../composants/Briques'
 import {
   coursDuMois, joursDistincts, objectifMensuel, personneParId,
-  prochainsRendezVous, sortiesDuMois, totalMinutes, visitesDuMois,
+  prochainsRendezVous, serieSemaines, sortiesDuMois, totalMinutes, visitesDuMois,
 } from '../lib/calculs'
 import {
   JOURS_LONGS, MOIS, aujourdhui, duree, heureMaintenant, iso, maj, moisCle, pad, quand,
@@ -27,6 +27,7 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
   const cours = coursDuMois(carnet, cle)
   const objectif = objectifMensuel(carnet.profil)
   const rdv = prochainsRendezVous(carnet).slice(0, 5)
+  const serie = serieSemaines(carnet)
 
   const dernieres = [...carnet.sorties]
     .sort((a, b) => `${b.date}${b.heure_debut}`.localeCompare(`${a.date}${a.heure_debut}`))
@@ -52,6 +53,13 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
         }}
         onSaisirAlaMain={() => onOuvrirSortie({})}
       />
+
+      {serie > 0 && (
+        <div className="badge-serie">
+          <Ico nom="flamme" plein />
+          {serie === 1 ? 'Une semaine de service — continuez !' : `${serie} semaines de suite`}
+        </div>
+      )}
 
       {objectif > 0 && <JaugeObjectif minutes={minutes} objectif={objectif} cle={cle} />}
 
@@ -191,9 +199,10 @@ function JaugeObjectif({ minutes, objectif, cle }: { minutes: number; objectif: 
   const pct = Math.min(100, Math.round((minutes / 60 / objectif) * 100))
   const circonference = 2 * Math.PI * 40
   const restant = Math.max(0, objectif * 60 - minutes)
+  const atteint = pct >= 100
 
   return (
-    <div className="carte carte-pad objectif">
+    <div className={atteint ? 'carte carte-pad objectif objectif--atteint' : 'carte carte-pad objectif'}>
       <div className="anneau">
         <svg viewBox="0 0 92 92" aria-hidden="true">
           <circle className="piste" cx="46" cy="46" r="40" />
@@ -202,13 +211,18 @@ function JaugeObjectif({ minutes, objectif, cle }: { minutes: number; objectif: 
             strokeDasharray={`${((circonference * pct) / 100).toFixed(1)} ${circonference.toFixed(1)}`}
           />
         </svg>
-        <div className="anneau-txt">{pct}%</div>
+        <div className="anneau-txt">{atteint ? <Ico nom="check" /> : `${pct}%`}</div>
+        {atteint && (
+          <div className="confettis" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, i) => <i key={i} />)}
+          </div>
+        )}
       </div>
       <div className="objectif-txt">
         <h3>{duree(minutes)} sur {objectif} h</h3>
         <p>
           {restant === 0
-            ? `Objectif atteint. Félicitations !`
+            ? 'Objectif atteint. Félicitations !'
             : `Encore ${duree(restant)} d’ici la fin de ${MOIS[Number(cle.split('-')[1]) - 1]}.`}
         </p>
       </div>

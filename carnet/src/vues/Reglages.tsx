@@ -2,14 +2,22 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useCarnet, nouvelId } from '../donnees/CarnetContext'
 import { ChampNombre, ChampTexte } from '../composants/ChampDiffere'
 import { useToast } from '../composants/Toast'
+import { Ico } from '../composants/Icones'
 import { Carte, TeteCarte, Vide } from '../composants/Briques'
 import { SERVICES, type ServiceId } from '../lib/constantes'
 import { aujourdhui, dateLongue } from '../lib/dates'
 import { client } from '../lib/supabase'
+import { ACCENTS, type AccentId } from '../lib/accents'
 import type { CompteAdmin, Personne, Profil, Rapport, Sortie, Visite } from '../lib/types'
 import * as Rappels from '../notifications/rappels'
 
-export function Reglages({ email }: { email: string }) {
+type Props = {
+  email: string
+  accent: AccentId
+  onChangerAccent: (id: AccentId) => void
+}
+
+export function Reglages({ email, accent, onChangerAccent }: Props) {
   const {
     carnet, majProfil, enregistrerSortie, enregistrerPersonne,
     enregistrerVisite, enregistrerRapport, rafraichir,
@@ -105,7 +113,7 @@ export function Reglages({ email }: { email: string }) {
 
       <Carte>
         <TeteCarte icone="reglages" titre="Apparence" />
-        <div style={{ padding: '16px 18px' }}>
+        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="puces">
             {([['auto', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']] as const).map(
               ([id, nom]) => (
@@ -118,6 +126,24 @@ export function Reglages({ email }: { email: string }) {
                 </button>
               ),
             )}
+          </div>
+
+          <div>
+            <div className="pastilles-accent">
+              {Object.entries(ACCENTS).map(([id, p]) => (
+                <button
+                  key={id} className="pastille-accent" aria-pressed={accent === id}
+                  style={{ background: p.swatch }} aria-label={`Accent ${p.nom}`}
+                  title={p.nom}
+                  onClick={() => onChangerAccent(id as AccentId)}
+                >
+                  {accent === id && <Ico nom="check" />}
+                </button>
+              ))}
+            </div>
+            <p className="note-aide" style={{ marginTop: 10 }}>
+              La couleur reste propre à cet appareil : elle ne suit pas d’un téléphone à l’autre.
+            </p>
           </div>
         </div>
       </Carte>

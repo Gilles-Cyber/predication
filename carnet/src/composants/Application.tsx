@@ -12,6 +12,7 @@ import { ModaleVisite } from '../modales/ModaleVisite'
 import { useToast } from './Toast'
 import { duree } from '../lib/dates'
 import { minutesSortie } from '../lib/calculs'
+import { appliquerAccent, ecrireAccent, lireAccent, type AccentId } from '../lib/accents'
 import type { Personne, Visite } from '../lib/types'
 
 type Vue = 'accueil' | 'journal' | 'personnes' | 'rapport' | 'reglages'
@@ -38,6 +39,7 @@ export function Application({ email }: { email: string }) {
   const [brouillonSortie, setBrouillonSortie] = useState<BrouillonSortie | null>(null)
   const [brouillonPersonne, setBrouillonPersonne] = useState<Partial<Personne> | null>(null)
   const [brouillonVisite, setBrouillonVisite] = useState<Partial<Visite> | null>(null)
+  const [accent, setAccent] = useState<AccentId>(() => lireAccent())
 
   const onglet = ONGLETS.find((o) => o.id === vue)!
 
@@ -47,6 +49,29 @@ export function Application({ email }: { email: string }) {
     if (t === 'auto') document.documentElement.removeAttribute('data-theme-carnet')
     else document.documentElement.setAttribute('data-theme-carnet', t)
   }, [carnet.profil?.theme])
+
+  /* La couleur d'accent (propre à cet appareil) suit aussi le thème effectif :
+     un accent a un jeu de tons pour le fond clair, un autre pour le fond sombre. */
+  useEffect(() => {
+    const t = carnet.profil?.theme ?? 'auto'
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+
+    function recalculer() {
+      const sombreActif = t === 'sombre' || (t === 'auto' && mq.matches)
+      appliquerAccent(accent, sombreActif)
+    }
+    recalculer()
+
+    if (t === 'auto') {
+      mq.addEventListener('change', recalculer)
+      return () => mq.removeEventListener('change', recalculer)
+    }
+  }, [carnet.profil?.theme, accent])
+
+  function changerAccent(id: AccentId) {
+    setAccent(id)
+    ecrireAccent(id)
+  }
 
   function aller(v: Vue) {
     setVue(v)
@@ -137,7 +162,9 @@ export function Application({ email }: { email: string }) {
               />
             )}
             {vue === 'rapport' && <Rapport />}
-            {vue === 'reglages' && <Reglages email={email} />}
+            {vue === 'reglages' && (
+              <Reglages email={email} accent={accent} onChangerAccent={changerAccent} />
+            )}
           </div>
         </main>
       </div>

@@ -2,7 +2,7 @@
  *  données et rendent un résultat, sans toucher au réseau ni à l'écran. */
 
 import { SERVICES } from './constantes'
-import { anneeService, minutesEntre, moisCle } from './dates'
+import { anneeService, aujourdhui, joursDecales, lundiDeLaSemaine, minutesEntre, moisCle } from './dates'
 import type { Carnet, Personne, Profil, Sortie, Visite } from './types'
 
 /** Temps réellement passé en prédication sur une sortie. */
@@ -138,4 +138,21 @@ function moisNomLocal(cle: string): string {
 /** Total d'une année de service (1er septembre → 31 août). */
 export function totalAnneeService(carnet: Carnet, annee: number): number {
   return totalMinutes(carnet.sorties.filter((s) => anneeService(moisCle(s.date)) === annee))
+}
+
+/** Nombre de semaines consécutives (jusqu'à aujourd'hui) avec au moins une
+ *  sortie. La semaine en cours ne casse jamais la série tant qu'elle n'est
+ *  pas terminée : elle compte dès qu'elle a une sortie, sinon on regarde
+ *  simplement la semaine précédente. */
+export function serieSemaines(carnet: Carnet): number {
+  const semaines = new Set(carnet.sorties.map((s) => lundiDeLaSemaine(s.date)))
+  let curseur = lundiDeLaSemaine(aujourdhui())
+  if (!semaines.has(curseur)) curseur = joursDecales(curseur, -7)
+
+  let compte = 0
+  while (semaines.has(curseur)) {
+    compte++
+    curseur = joursDecales(curseur, -7)
+  }
+  return compte
 }

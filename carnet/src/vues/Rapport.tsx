@@ -20,6 +20,8 @@ export function Rapport() {
   const c = chiffresRapport(carnet, cle)
   const service = carnet.profil?.service ?? 'proclamateur'
 
+  const partageDisponible = typeof navigator.share === 'function'
+
   async function copier() {
     const texte = texteRapport(c, carnet.profil)
     try {
@@ -27,6 +29,17 @@ export function Rapport() {
       toast('Rapport copié.')
     } catch {
       window.prompt('Copiez le texte ci-dessous :', texte)
+    }
+  }
+
+  async function partager() {
+    const texte = texteRapport(c, carnet.profil)
+    try {
+      await navigator.share({ title: 'Rapport d’activité', text: texte })
+    } catch (err) {
+      // La personne a simplement annulé le partage : rien à signaler.
+      if ((err as Error)?.name === 'AbortError') return
+      await copier()
     }
   }
 
@@ -140,9 +153,15 @@ export function Rapport() {
       </div>
 
       <div className="actions-rangee no-print">
-        <button className="btn btn-plein" onClick={copier}>
-          <Ico nom="copie" /> Copier le texte
-        </button>
+        {partageDisponible ? (
+          <button className="btn btn-plein" onClick={partager}>
+            <Ico nom="partager" /> Partager
+          </button>
+        ) : (
+          <button className="btn btn-plein" onClick={copier}>
+            <Ico nom="copie" /> Copier le texte
+          </button>
+        )}
         <button className="btn btn-contour" onClick={() => window.print()}>
           <Ico nom="imprimer" /> Imprimer / PDF
         </button>
@@ -164,6 +183,7 @@ function BilanAnnee({ cle }: { cle: string }) {
   const total = totalAnneeService(carnet, annee)
   const maxi = Math.max(1, ...totaux)
   const moisServis = totaux.filter((t) => t > 0).length
+  const moisActuel = mois.indexOf(moisCle(aujourdhui()))
 
   return (
     <Carte>
@@ -181,6 +201,9 @@ function BilanAnnee({ cle }: { cle: string }) {
             libelle="visites notées"
           />
         </div>
+
+        <GraphiqueAnnee mois={mois} totaux={totaux} moisActuel={moisActuel} />
+
         <div className="bilan-annee" style={{ padding: '14px 0 8px' }}>
           {mois.map((m, i) => (
             <div className="bilan-ligne" key={m}>
@@ -194,5 +217,49 @@ function BilanAnnee({ cle }: { cle: string }) {
         </div>
       </div>
     </Carte>
+  )
+}
+
+/** L'allure de l'année en un coup d'œil. Le détail exact reste dans la
+ *  liste mois par mois juste en dessous : le graphique montre la forme,
+ *  la liste donne les chiffres. */
+function GraphiqueAnnee({ mois, totaux, moisActuel }: { mois: string[]; totaux: number[]; moisActuel: number }) {
+  const largeur = 320
+  const hauteur = 100
+  const gaucheDroite = 6
+  const haut = 14
+  const bas = 82 // ligne de base
+  const maxi = Math.max(1, ...totaux)
+
+  const x = (i: number) => gaucheDroite + (i * (largeur - 2 * gaucheDroite)) / (mois.length - 1)
+  const y = (v: number) => haut + (1 - v / maxi) * (bas - haut)
+
+  const ligne = mois.map((_, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${y(totaux[i]).toFixed(1)}`).join(' ')
+  const aire = `${ligne} L ${x(mois.length - 1).toFixed(1)} ${bas} L ${x(0).toFixed(1)} ${bas} Z`
+
+  return (
+    <svg className="graphique-annee" viewBox={`0 0 ${largeur} ${hauteur}`} role="img"
+      aria-label="Heures par mois de l’année de service, en courbe">
+      <line className="base" x1={gaucheDroite} y1={bas} x2={largeur - gaucheDroite} y2={bas} />
+      <path className="aire" d={aire} />
+      <path className="ligne" d={ligne} />
+      {mois.map((m, i) => (
+        <g key={m}>
+          {totaux[i] > 0 && (
+            <circle
+              className={i === moisActuel ? 'point actuel' : 'point'}
+              cx={x(i)} cy={y(totaux[i])} r={i === moisActuel ? 3.4 : 2.4}
+            >
+              <title>{`${moisNom(m)} : ${duree(totaux[i])}`}</title>
+            </circle>
+          )}
+          {i % 2 === 0 && (
+            <text className="etiquette" x={x(i)} y={94} textAnchor="middle">
+              {MOIS[Number(m.split('-')[1]) - 1].slice(0, 3)}
+            </text>
+          )}
+        </g>
+      ))}
+    </svg>
   )
 }

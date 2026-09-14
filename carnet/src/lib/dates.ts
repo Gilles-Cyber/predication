@@ -105,3 +105,18 @@ export function quand(dateIso: string): string {
   if (j < 0) return `il y a ${-j} jours`
   return `dans ${j} jours`
 }
+
+/** Le lundi de la semaine contenant cette date (clé pour grouper par semaine). */
+export function lundiDeLaSemaine(dateIso: string): string {
+  const d = new Date(`${dateIso}T12:00:00`)
+  const decalage = (d.getDay() + 6) % 7 // 0 = lundi
+  d.setDate(d.getDate() - decalage)
+  return iso(d)
+}
+
+/** Une date décalée de n jours (n négatif pour reculer). */
+export function joursDecales(dateIso: string, n: number): string {
+  const d = new Date(`${dateIso}T12:00:00`)
+  d.setDate(d.getDate() + n)
+  return iso(d)
+}
