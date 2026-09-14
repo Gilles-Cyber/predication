@@ -8,6 +8,8 @@ export function Connexion() {
   const [mode, setMode] = useState<Mode>('connexion')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
+  const [nom, setNom] = useState('')
+  const [whatsapp, setWhatsapp] = useState('')
   const [occupe, setOccupe] = useState(false)
   const [info, setInfo] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -20,7 +22,16 @@ export function Connexion() {
     try {
       const sb = client()
       if (mode === 'inscription') {
-        const { data, error } = await sb.auth.signUp({ email, password: motDePasse })
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password: motDePasse,
+          // Rangé dans les métadonnées du compte : un déclencheur côté
+          // base préremplit le profil dès sa création (voir
+          // supabase/003_profil_whatsapp.sql), même si la confirmation
+          // par e-mail est encore active et qu'aucune session n'existe
+          // tout de suite pour écrire directement dans la table.
+          options: { data: { nom: nom.trim(), whatsapp: whatsapp.trim() } },
+        })
         if (error) throw error
         if (data.session) return               // Connexion immédiate.
         setInfo("Compte créé. Ouvrez le message de confirmation envoyé à " + email + ", puis revenez vous connecter.")
@@ -83,6 +94,26 @@ export function Connexion() {
         </div>
 
         <form onSubmit={envoyer}>
+          {mode === 'inscription' && (
+            <>
+              <label className="champ">
+                <span>Votre nom</span>
+                <input
+                  type="text" name="nom" autoComplete="name" required
+                  value={nom} onChange={(e) => setNom(e.target.value)}
+                  placeholder="Apparaît sur votre rapport"
+                />
+              </label>
+              <label className="champ">
+                <span>Numéro WhatsApp</span>
+                <input
+                  type="tel" name="whatsapp" autoComplete="tel"
+                  value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="Facultatif — +33 6 12 34 56 78"
+                />
+              </label>
+            </>
+          )}
           <label className="champ">
             <span>Adresse e-mail</span>
             <input
@@ -125,6 +156,7 @@ function traduire(message: string): string {
   if (m.includes('invalid login credentials')) return 'Adresse e-mail ou mot de passe incorrect.'
   if (m.includes('email not confirmed')) return 'Adresse pas encore confirmée : ouvrez le message reçu par e-mail.'
   if (m.includes('user already registered')) return 'Un compte existe déjà avec cette adresse. Choisissez « J’ai déjà un compte ».'
+  if (m.includes('is invalid')) return 'Cette adresse e-mail est refusée par le serveur — vérifiez qu’elle est complète et réelle.'
   if (m.includes('password should be at least')) return 'Le mot de passe doit faire au moins 8 caractères.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Trop de tentatives. Patientez quelques minutes.'
   if (m.includes('failed to fetch')) return 'Pas de connexion au serveur. Vérifiez votre réseau.'

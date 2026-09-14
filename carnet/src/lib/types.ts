@@ -5,6 +5,7 @@ import type { ServiceId, StatutId } from './constantes'
 export type Profil = {
   id: string
   nom: string
+  whatsapp: string
   service: ServiceId
   objectif_heures: number | null
   theme: 'auto' | 'clair' | 'sombre'
@@ -17,6 +18,7 @@ export type CompteAdmin = {
   id: string
   email: string
   nom: string
+  whatsapp: string
   cree_le: string
 }
 

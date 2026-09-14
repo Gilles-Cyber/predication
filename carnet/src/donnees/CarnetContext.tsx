@@ -317,6 +317,7 @@ function profilVierge(id: string): Profil {
   return {
     id,
     nom: '',
+    whatsapp: '',
     service: 'proclamateur',
     objectif_heures: null,
     theme: 'auto',

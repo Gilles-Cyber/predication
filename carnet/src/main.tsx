@@ -8,3 +8,15 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Rend l'application installable et utilisable hors ligne (une fois
+// ouverte en ligne au moins une fois). Seulement en production : le
+// serveur de développement n'en a pas besoin, et ça évite toute surprise
+// pendant le travail sur le code.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((erreur) => {
+      console.warn('Service worker non installé :', erreur)
+    })
+  })
+}

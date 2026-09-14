@@ -84,6 +84,14 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
           </label>
 
           <label className="champ">
+            <span>Numéro WhatsApp</span>
+            <ChampTexte
+              valeur={profil?.whatsapp ?? ''} placeholder="Facultatif — +33 6 12 34 56 78"
+              onValider={(v) => void majProfil({ whatsapp: v })}
+            />
+          </label>
+
+          <label className="champ">
             <span>Situation dans le service</span>
             <select
               value={service}
@@ -313,6 +321,16 @@ function CarteAdministration() {
                 <span className="ligne-corps">
                   <span className="ligne-titre">{c.nom || c.email}</span>
                   <span className="ligne-sous">{c.email}</span>
+                  {c.whatsapp && (
+                    <span className="etiqs">
+                      <a
+                        className="etiq etiq-accent" href={`https://wa.me/${c.whatsapp.replace(/\D/g, '')}`}
+                        target="_blank" rel="noreferrer"
+                      >
+                        <Ico nom="partager" /> WhatsApp
+                      </a>
+                    </span>
+                  )}
                 </span>
                 <span className="ligne-fin">Inscrit le<br />{dateLongue(c.cree_le.slice(0, 10))}</span>
               </div>

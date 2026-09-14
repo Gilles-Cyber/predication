@@ -355,6 +355,8 @@ main { padding: 0 18px 24px; display: block; }
   padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
   background: var(--surface-2); color: var(--encre-doux); white-space: nowrap;
 }
+.etiq .ico { width: 12px; height: 12px; }
+a.etiq { text-decoration: none; cursor: pointer; }
 .etiq-accent { background: var(--accent-doux); color: var(--accent-fort); }
 .etiq-or { background: var(--or-doux); color: var(--or); }
 .etiq-rouge { background: var(--rouge-doux); color: var(--rouge); }
