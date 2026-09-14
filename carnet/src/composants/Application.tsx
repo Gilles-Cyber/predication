@@ -6,6 +6,7 @@ import { Journal } from '../vues/Journal'
 import { Personnes } from '../vues/Personnes'
 import { Rapport } from '../vues/Rapport'
 import { Reglages } from '../vues/Reglages'
+import { Compagnon } from '../vues/Compagnon'
 import { ModaleSortie, type BrouillonSortie } from '../modales/ModaleSortie'
 import { ModalePersonne } from '../modales/ModalePersonne'
 import { ModaleVisite } from '../modales/ModaleVisite'
@@ -15,13 +16,14 @@ import { minutesSortie } from '../lib/calculs'
 import { appliquerAccent, ecrireAccent, lireAccent, type AccentId } from '../lib/accents'
 import type { Personne, Visite } from '../lib/types'
 
-type Vue = 'accueil' | 'journal' | 'personnes' | 'rapport' | 'reglages'
+type Vue = 'accueil' | 'journal' | 'personnes' | 'rapport' | 'compagnon' | 'reglages'
 
 const ONGLETS: { id: Vue; icone: NomIcone; nom: string; sur: string; titre: string }[] = [
   { id: 'accueil',   icone: 'accueil',   nom: 'Accueil',   sur: 'Bienvenue',      titre: 'Accueil' },
   { id: 'journal',   icone: 'journal',   nom: 'Journal',   sur: 'Mes sorties',    titre: 'Journal' },
   { id: 'personnes', icone: 'personnes', nom: 'Personnes', sur: 'Mon territoire', titre: 'Personnes' },
   { id: 'rapport',   icone: 'rapport',   nom: 'Rapport',   sur: 'À remettre',     titre: 'Rapport' },
+  { id: 'compagnon', icone: 'compagnon', nom: 'Compagnon', sur: 'En direct',      titre: 'Compagnon' },
   { id: 'reglages',  icone: 'reglages',  nom: 'Réglages',  sur: 'Mon carnet',     titre: 'Réglages' },
 ]
 
@@ -162,6 +164,7 @@ export function Application({ email }: { email: string }) {
               />
             )}
             {vue === 'rapport' && <Rapport />}
+            {vue === 'compagnon' && carnet.profil && <Compagnon userId={carnet.profil.id} />}
             {vue === 'reglages' && (
               <Reglages email={email} accent={accent} onChangerAccent={changerAccent} />
             )}

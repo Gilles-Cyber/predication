@@ -88,6 +88,17 @@ export const CARNET_VIDE: Carnet = {
 
 export type NomTable = 'profils' | 'sorties' | 'personnes' | 'visites' | 'rapports'
 
+/** Une ligne du tableau partagé « Compagnon » — volontairement visible
+ *  de tous les comptes connectés, à la différence du reste du carnet. */
+export type Disponibilite = {
+  user_id: string
+  nom: string
+  whatsapp: string
+  libre: boolean
+  creneau: string
+  maj_le: string
+}
+
 /** Une écriture en attente d'être poussée vers Supabase.
  *  Tout passe par un identifiant connu du client, donc rejouer
  *  une opération deux fois est sans conséquence. */
