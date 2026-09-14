@@ -109,7 +109,7 @@ export function Connexion() {
                 <input
                   type="tel" name="whatsapp" autoComplete="tel"
                   value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="Facultatif — +33 6 12 34 56 78"
+                  placeholder="Facultatif — +237 6 12 34 56 78"
                 />
               </label>
             </>

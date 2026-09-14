@@ -86,7 +86,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
           <label className="champ">
             <span>Numéro WhatsApp</span>
             <ChampTexte
-              valeur={profil?.whatsapp ?? ''} placeholder="Facultatif — +33 6 12 34 56 78"
+              valeur={profil?.whatsapp ?? ''} placeholder="Facultatif — +237 6 12 34 56 78"
               onValider={(v) => void majProfil({ whatsapp: v })}
             />
           </label>
