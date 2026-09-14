@@ -38,7 +38,14 @@ $$;
 -- du contenu de son carnet. Sans effet tant que 002 n'a pas créé
 -- compte_est_admin() ; sans risque si 002 n'est pas encore passé, cette
 -- fonction n'est simplement pas encore appelable.
-create or replace function public.lister_comptes()
+--
+-- Postgres refuse de changer les colonnes de retour d'une fonction avec
+-- un simple « create or replace » (ERROR 42P13) : il faut d'abord la
+-- supprimer. « if exists » rend ça sans danger même si 002 n'a jamais
+-- créé cette fonction.
+drop function if exists public.lister_comptes();
+
+create function public.lister_comptes()
 returns table (id uuid, email text, nom text, whatsapp text, cree_le timestamptz)
 language plpgsql
 security definer
