@@ -102,8 +102,9 @@ export function Compagnon({ userId }: { userId: string }) {
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <p className="note-aide">
             Un tableau partagé : ce que vous cochez ici est vu par tous les comptes
-            connectés — pas le contenu de votre carnet, seulement votre disponibilité
-            et votre WhatsApp, le temps que vous restez marqué libre.
+            connectés — pas le contenu de votre carnet, seulement votre disponibilité,
+            votre WhatsApp et un mot sur ce que vous cherchez (sortir en prédication,
+            un cours biblique à deux…), le temps que vous restez marqué disponible.
           </p>
 
           {erreurChargement ? (
@@ -116,9 +117,10 @@ export function Compagnon({ userId }: { userId: string }) {
           ) : (
             <>
               <label className="champ">
-                <span>Créneau (facultatif)</span>
+                <span>Créneau ou besoin (facultatif)</span>
                 <ChampTexte
-                  valeur={creneau} placeholder="Ex. Cet après-midi, ce week-end…"
+                  valeur={creneau}
+                  placeholder="Ex. Cet après-midi, cours biblique par téléphone à 17h…"
                   onValider={(v) => { setCreneau(v); if (jeSuisLibre) void activer(v) }}
                 />
               </label>
@@ -129,7 +131,7 @@ export function Compagnon({ userId }: { userId: string }) {
                   onChange={(e) => (e.target.checked ? void activer(creneau) : void desactiver())}
                 />
                 <span className="bascule-txt">
-                  Je suis libre pour sortir
+                  Je suis disponible
                   <small>
                     {jeSuisLibre
                       ? 'Les autres vous voient et peuvent vous écrire sur WhatsApp.'
@@ -154,7 +156,7 @@ export function Compagnon({ userId }: { userId: string }) {
           <Vide
             icone="compagnon"
             titre="Personne d’autre n’est marqué disponible pour l’instant."
-            sous="Dès que quelqu’un se marque libre, il apparaît ici — en direct."
+            sous="Dès que quelqu’un se marque disponible, il apparaît ici — en direct."
           />
         ) : (
           <div className="liste">
@@ -173,7 +175,9 @@ function LigneDisponible({ ligne, monNom }: { ligne: Disponibilite; monNom: stri
   const depuis = minutes < 1 ? 'à l’instant' : `il y a ${duree(minutes)}`
 
   const message = `Bonjour ! C'est ${monNom || 'un compagnon du carnet'}. `
-    + 'Je vois que vous êtes libre pour prêcher — ça vous dit qu’on y aille ensemble ?'
+    + (ligne.creneau
+        ? `Je vois votre message : « ${ligne.creneau} » — je suis partant(e), on s’organise ?`
+        : 'Je vois que vous êtes disponible — ça vous dit qu’on s’organise ensemble ?')
   const lienWhatsapp = ligne.whatsapp
     ? `https://wa.me/${ligne.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
     : null
