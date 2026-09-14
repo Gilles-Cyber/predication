@@ -29,6 +29,17 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
   const profil = carnet.profil
   const service: ServiceId = profil?.service ?? 'proclamateur'
 
+  /* Chaque champ s'enregistre tout seul en le quittant — pas de bouton
+     « Enregistrer » à chercher — mais il faut que ça se voie. */
+  async function sauverProfil(patch: Partial<Profil>) {
+    try {
+      await majProfil(patch)
+      toast('Enregistré.')
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Enregistrement impossible.')
+    }
+  }
+
   function exporter() {
     const contenu = JSON.stringify({ version: 2, ...carnet }, null, 2)
     const nom = `carnet-predication-${aujourdhui()}.json`
@@ -79,7 +90,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
             <span>Nom (apparaît sur le rapport)</span>
             <ChampTexte
               valeur={profil?.nom ?? ''} placeholder="Votre nom"
-              onValider={(v) => void majProfil({ nom: v })}
+              onValider={(v) => void sauverProfil({ nom: v })}
             />
           </label>
 
@@ -87,7 +98,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
             <span>Numéro WhatsApp</span>
             <ChampTexte
               valeur={profil?.whatsapp ?? ''} placeholder="Facultatif — +237 6 12 34 56 78"
-              onValider={(v) => void majProfil({ whatsapp: v })}
+              onValider={(v) => void sauverProfil({ whatsapp: v })}
             />
           </label>
 
@@ -95,7 +106,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
             <span>Situation dans le service</span>
             <select
               value={service}
-              onChange={(e) => void majProfil({ service: e.target.value as ServiceId })}
+              onChange={(e) => void sauverProfil({ service: e.target.value as ServiceId })}
             >
               {Object.entries(SERVICES).map(([id, s]) => (
                 <option key={id} value={id}>{s.nom}</option>
@@ -108,7 +119,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
             <ChampNombre
               valeur={profil?.objectif_heures ?? null}
               placeholder={`${SERVICES[service].objectif} (par défaut)`}
-              onValider={(v) => void majProfil({ objectif_heures: v })}
+              onValider={(v) => void sauverProfil({ objectif_heures: v })}
             />
           </label>
 
@@ -128,7 +139,7 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
                 <button
                   key={id} className="puce"
                   aria-pressed={(profil?.theme ?? 'auto') === id}
-                  onClick={() => void majProfil({ theme: id })}
+                  onClick={() => void sauverProfil({ theme: id })}
                 >
                   {nom}
                 </button>
