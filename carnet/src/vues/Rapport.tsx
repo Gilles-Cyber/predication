@@ -11,6 +11,7 @@ import {
 import {
   MOIS, anneeService, aujourdhui, dateLongue, duree, maj, moisCle, moisDecale, moisNom,
 } from '../lib/dates'
+import { telechargerPdfRapport } from '../lib/pdf'
 
 export function Rapport() {
   const { carnet, enregistrerRapport } = useCarnet()
@@ -41,6 +42,11 @@ export function Rapport() {
       if ((err as Error)?.name === 'AbortError') return
       await copier()
     }
+  }
+
+  function telechargerPdf() {
+    telechargerPdfRapport(c, carnet.profil, `rapport-${cle}.pdf`)
+    toast('PDF téléchargé.')
   }
 
   return (
@@ -162,8 +168,11 @@ export function Rapport() {
             <Ico nom="copie" /> Copier le texte
           </button>
         )}
+        <button className="btn btn-contour" onClick={telechargerPdf}>
+          <Ico nom="pdf" /> Télécharger le PDF
+        </button>
         <button className="btn btn-contour" onClick={() => window.print()}>
-          <Ico nom="imprimer" /> Imprimer / PDF
+          <Ico nom="imprimer" /> Imprimer
         </button>
       </div>
 

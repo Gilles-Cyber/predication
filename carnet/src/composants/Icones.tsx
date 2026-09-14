@@ -4,7 +4,7 @@ export const NOMS_ICONES = [
   'accueil', 'journal', 'personnes', 'rapport', 'reglages', 'plus', 'play',
   'stop', 'crayon', 'poubelle', 'copie', 'imprimer', 'fleche-g', 'fleche-d',
   'check', 'cloche', 'retour', 'livre', 'soleil', 'nuage', 'sortie',
-  'flamme', 'partager',
+  'flamme', 'partager', 'pdf',
 ] as const
 
 export type NomIcone = (typeof NOMS_ICONES)[number]
@@ -88,6 +88,11 @@ export function SpriteIcones() {
       <symbol id="i-partager" viewBox="0 0 24 24">
         <path d="M12 3v12M8 7l4-4 4 4" />
         <path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" />
+      </symbol>
+      <symbol id="i-pdf" viewBox="0 0 24 24">
+        <path d="M6 2.5h7.5L18.5 7.5V21a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z" />
+        <path d="M13.5 2.5v5h5" />
+        <path d="M12 10.5v6M9 14l3 3 3-3" />
       </symbol>
     </svg>
   )
