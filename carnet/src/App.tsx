@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { configurationManquante, supabase } from './lib/supabase'
+import { configurationManquante, sessionLocale, supabase } from './lib/supabase'
 import { CarnetProvider } from './donnees/CarnetContext'
 import { Application } from './composants/Application'
 import { Connexion } from './composants/Connexion'
@@ -20,17 +20,38 @@ export default function App() {
 
 function Racine() {
   const [session, setSession] = useState<Session | null>(null)
+  const [locale, setLocale] = useState<{ id: string; email: string } | null>(null)
   const [pret, setPret] = useState(false)
 
   useEffect(() => {
     if (!supabase) { setPret(true); return }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+    // Jeton expiré : Supabase retente le renouvellement une trentaine de
+    // secondes avant d'abandonner. Sans réseau, on ne fait pas attendre :
+    // passé ce délai, on ouvre le carnet gardé sur l'appareil (la vraie
+    // session reprend d'elle-même, via l'abonnement ci-dessous, au retour du réseau).
+    const delai = navigator.onLine ? 4000 : 400
+    const tropLong = new Promise<'lent'>((ok) => setTimeout(() => ok('lent'), delai))
+    void Promise.race([supabase.auth.getSession(), tropLong]).then((res) => {
+      if (res === 'lent') {
+        setLocale(sessionLocale())
+      } else {
+        setSession(res.data.session)
+        if (!res.data.session && (!navigator.onLine || res.error?.name === 'AuthRetryableFetchError')) {
+          setLocale(sessionLocale())
+        }
+      }
       setPret(true)
     })
-    const { data: abonnement } = supabase.auth.onAuthStateChange((_ev, s) => setSession(s))
+    const { data: abonnement } = supabase.auth.onAuthStateChange((ev, s) => {
+      setSession(s)
+      if (s || ev === 'SIGNED_OUT') setLocale(null)
+    })
     return () => abonnement.subscription.unsubscribe()
   }, [])
+
+  const identite = session
+    ? { id: session.user.id, email: session.user.email ?? '' }
+    : locale
 
   if (configurationManquante) return <ConfigurationAFaire />
 
@@ -42,11 +63,11 @@ function Racine() {
     )
   }
 
-  if (!session) return <Connexion />
+  if (!identite) return <Connexion />
 
   return (
-    <CarnetProvider userId={session.user.id}>
-      <Application email={session.user.email ?? ''} />
+    <CarnetProvider userId={identite.id}>
+      <Application email={identite.email} />
     </CarnetProvider>
   )
 }

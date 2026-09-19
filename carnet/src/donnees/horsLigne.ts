@@ -49,10 +49,34 @@ export function ecrireFile(userId: string, file: EcritureEnAttente[]): void {
 }
 
 /** Ajoute une écriture, en remplaçant celle qui visait déjà la même ligne :
- *  seul le dernier état d'une ligne a besoin d'être envoyé. */
+ *  seul le dernier état d'une ligne a besoin d'être envoyé. Le remplacement
+ *  se fait sur place — une fiche modifiée deux fois hors ligne doit rester
+ *  avant les visites qui la citent, sinon le serveur refuserait celles-ci. */
 export function empiler(userId: string, ecriture: EcritureEnAttente): EcritureEnAttente[] {
-  const file = lireFile(userId).filter((e) => e.cle !== ecriture.cle)
-  file.push(ecriture)
+  const file = lireFile(userId)
+  const i = file.findIndex((e) => e.cle === ecriture.cle)
+  if (i === -1) file.push(ecriture)
+  else file[i] = ecriture
+  ecrireFile(userId, file)
+  return file
+}
+
+/** Retire de la file une écriture traitée. Comparée aussi par horodatage :
+ *  si la même ligne a été modifiée entre-temps, la version plus récente reste. */
+export function retirer(userId: string, traitee: EcritureEnAttente): EcritureEnAttente[] {
+  const file = lireFile(userId).filter(
+    (e) => !(e.cle === traitee.cle && e.horodatage === traitee.horodatage),
+  )
+  ecrireFile(userId, file)
+  return file
+}
+
+/** Une personne supprimée emporte ses visites : celles qui n'ont jamais
+ *  quitté l'appareil n'ont plus de raison de partir (le serveur les refuserait). */
+export function retirerVisitesDe(userId: string, personneId: string): EcritureEnAttente[] {
+  const file = lireFile(userId).filter(
+    (e) => !(e.table === 'visites' && e.operation === 'upsert' && e.ligne.personne_id === personneId),
+  )
   ecrireFile(userId, file)
   return file
 }

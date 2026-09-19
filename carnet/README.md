@@ -54,15 +54,28 @@ npm run dev
 On note ses heures en prédication, parfois sans connexion. L'application ne
 bloque pas :
 
+- **l'application s'ouvre sans réseau** : dès la première visite, la page et
+  ses fichiers sont mis en réserve par le service worker (`public/sw.js`) ;
+- **même connecté depuis longtemps** : le jeton de connexion expire au bout
+  d'une heure et ne se renouvelle qu'avec du réseau. Sans lui, le carnet
+  s'ouvre quand même sur les données gardées sur l'appareil, et la vraie
+  session reprend toute seule au retour de la connexion ;
 - l'écran se met à jour immédiatement, l'envoi au serveur suit ;
-- si le réseau manque, l'écriture est mise en file d'attente dans le
-  navigateur et part toute seule au retour de la connexion ;
-- un bandeau indique combien de modifications attendent encore ;
+- chaque modification est d'abord écrite dans une file sur l'appareil, puis
+  envoyée : même si l'application se ferme en plein envoi, rien n'est perdu ;
+- la file part dans l'ordre (une fiche avant ses visites), dès que le réseau
+  revient, au retour sur l'application, ou par une nouvelle tentative toutes
+  les 20 secondes tant qu'il reste quelque chose en attente ;
+- un bandeau indique combien de modifications attendent encore, et un message
+  confirme l'envoi quand la connexion revient ;
 - au démarrage, le dernier état connu s'affiche tout de suite, avant même la
   réponse du serveur.
 
 Chaque écriture porte un identifiant choisi par l'application, donc la rejouer
 ne crée jamais de doublon.
+
+Seul l'onglet **Compagnon** a besoin du réseau (c'est un tableau partagé entre
+comptes) ; il l'indique clairement.
 
 ---
 

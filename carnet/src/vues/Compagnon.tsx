@@ -16,9 +16,13 @@ import { duree } from '../lib/dates'
 import type { Disponibilite } from '../lib/types'
 
 function messageErreurTable(erreur: string): string {
-  return erreur.includes('does not exist') || erreur.includes('schema cache')
-    ? 'Cette fonctionnalité n’est pas encore activée sur la base (voir supabase/004_compagnon.sql).'
-    : erreur
+  if (erreur.includes('does not exist') || erreur.includes('schema cache')) {
+    return 'Cette fonctionnalité n’est pas encore activée sur la base (voir supabase/004_compagnon.sql).'
+  }
+  if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(erreur)) {
+    return 'Pas de connexion : ce tableau partagé a besoin du réseau. Le reste du carnet fonctionne normalement.'
+  }
+  return erreur
 }
 
 const FENETRE_MS = 24 * 3600 * 1000 // au-delà, un « je suis libre » oublié ne s'affiche plus
@@ -83,7 +87,7 @@ export function Compagnon({ userId }: { userId: string }) {
       { onConflict: 'user_id' },
     )
     setOccupe(false)
-    if (error) toast(error.message)
+    if (error) toast(messageErreurTable(error.message))
     else toast('Vous êtes marqué disponible.')
   }
 
@@ -91,7 +95,7 @@ export function Compagnon({ userId }: { userId: string }) {
     setOccupe(true)
     const { error } = await client().from('disponibilites').update({ libre: false }).eq('user_id', userId)
     setOccupe(false)
-    if (error) toast(error.message)
+    if (error) toast(messageErreurTable(error.message))
     else toast('Vous n’êtes plus marqué disponible.')
   }
 

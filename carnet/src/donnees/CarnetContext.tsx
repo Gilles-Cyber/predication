@@ -13,7 +13,14 @@ import type {
   Carnet, EcritureEnAttente, NomTable, Personne, Profil, Rapport, Sortie, Visite,
 } from '../lib/types'
 import { CARNET_VIDE } from '../lib/types'
-import { ecrireFile, ecrireMiroir, empiler, lireFile, lireMiroir } from './horsLigne'
+import {
+  ecrireMiroir, empiler, lireFile, lireMiroir, retirer, retirerVisitesDe,
+} from './horsLigne'
+import { useToast } from '../composants/Toast'
+
+/** Une écriture qui a attendu plus longtemps que ça avant de partir : on l'a
+ *  gardée au chaud faute de réseau, et l'utilisateur mérite de le savoir. */
+const ATTENTE_NOTABLE_MS = 15_000
 
 type Etat = 'chargement' | 'pret'
 
@@ -50,11 +57,15 @@ export const nouvelId = () =>
 
 export function CarnetProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const [carnet, setCarnet] = useState<Carnet>(() => lireMiroir(userId))
-  const [etat, setEtat] = useState<Etat>('chargement')
+  // Un carnet déjà gardé sur l'appareil s'affiche sans attendre le serveur.
+  const [etat, setEtat] = useState<Etat>(() => (lireMiroir(userId).profil ? 'pret' : 'chargement'))
   const [enLigne, setEnLigne] = useState(() => navigator.onLine)
   const [enAttente, setEnAttente] = useState(() => lireFile(userId).length)
   const [erreur, setErreur] = useState<string | null>(null)
+  const toast = useToast()
   const videEnCours = useRef(false)
+  const relancer = useRef(false)
+  const ecrituresLocales = useRef(0)
 
   /* ---------------- État local + miroir ---------------- */
   const appliquer = useCallback(
@@ -69,34 +80,49 @@ export function CarnetProvider({ userId, children }: { userId: string; children:
   )
 
   /* ---------------- Envoi vers Supabase ---------------- */
+  /** Envoie la file dans l'ordre. Une coupure arrête tout (envoyer la suite
+   *  sans le début casserait les liens fiche → visite) ; un refus du serveur
+   *  abandonne seulement l'écriture fautive. Ce qui est noté pendant l'envoi
+   *  est repris par un nouveau tour plutôt que perdu. */
   const viderLaFile = useCallback(async () => {
-    if (videEnCours.current) return
-    const file = lireFile(userId)
-    if (file.length === 0) return
-
+    if (videEnCours.current) { relancer.current = true; return }
     videEnCours.current = true
-    const restantes: EcritureEnAttente[] = []
+
+    let envoyees = 0
+    let attenduesLongtemps = 0
+    let refusees = 0
+    let coupure = false
     try {
-      for (const e of file) {
-        try {
-          await executer(e)
-        } catch (err) {
-          if (estErreurReseau(err)) {
-            restantes.push(e)
-          } else {
-            // Le serveur a refusé : rejouer ne servirait à rien.
+      do {
+        relancer.current = false
+        for (const e of lireFile(userId)) {
+          try {
+            await executer(e)
+            envoyees++
+            if (Date.now() - e.horodatage > ATTENTE_NOTABLE_MS) attenduesLongtemps++
+          } catch (err) {
+            if (estErreurReseau(err)) { coupure = true; break }
             console.error('Écriture refusée par le serveur, abandonnée.', e, err)
             setErreur(messageErreur(err))
+            refusees++
           }
+          setEnAttente(retirer(userId, e).length)
         }
-      }
+      } while (relancer.current)
     } finally {
-      ecrireFile(userId, restantes)
-      setEnAttente(restantes.length)
       videEnCours.current = false
+      setEnAttente(lireFile(userId).length)
     }
-  }, [userId])
 
+    if (envoyees > 0 && !coupure && refusees === 0) setErreur(null)
+    if (attenduesLongtemps > 0 && !coupure && lireFile(userId).length === 0) {
+      toast(`Connexion revenue : ${envoyees} modification${envoyees > 1 ? 's' : ''} envoyée${envoyees > 1 ? 's' : ''}.`)
+    }
+  }, [userId, toast])
+
+  /** D'abord sur l'appareil, ensuite vers le serveur : même si l'application
+   *  se ferme ou que le réseau coupe en plein envoi, la modification est déjà
+   *  à l'abri dans la file. L'écran n'attend pas le serveur. */
   const pousser = useCallback(
     async (table: NomTable, operation: 'upsert' | 'delete', ligne: Record<string, unknown>) => {
       const ecriture: EcritureEnAttente = {
@@ -106,30 +132,16 @@ export function CarnetProvider({ userId, children }: { userId: string; children:
         ligne,
         horodatage: Date.now(),
       }
-      // Une écriture déjà en attente signifie que le serveur n'est pas
-      // joignable : on empile sans réessayer tout de suite.
-      if (lireFile(userId).length > 0) {
-        setEnAttente(empiler(userId, ecriture).length)
-        void viderLaFile()
-        return
-      }
-      try {
-        await executer(ecriture)
-        setErreur(null)
-      } catch (err) {
-        if (estErreurReseau(err)) {
-          setEnAttente(empiler(userId, ecriture).length)
-        } else {
-          setErreur(messageErreur(err))
-          throw err
-        }
-      }
+      ecrituresLocales.current++
+      setEnAttente(empiler(userId, ecriture).length)
+      void viderLaFile()
     },
     [userId, viderLaFile],
   )
 
   /* ---------------- Lecture initiale ---------------- */
   const rafraichir = useCallback(async () => {
+    const ecrituresAvant = ecrituresLocales.current
     try {
       const sb = client()
       const [profils, sorties, personnes, visites, rapports] = await Promise.all([
@@ -160,10 +172,15 @@ export function CarnetProvider({ userId, children }: { userId: string; children:
         prochaine_heure: v.prochaine_heure ? v.prochaine_heure.slice(0, 5) : null,
       }))
 
-      setCarnet(frais)
-      ecrireMiroir(userId, frais)
       setEnLigne(true)
-      setErreur(null)
+      // Une modification notée pendant cette lecture n'y figure pas : recouvrir
+      // l'écran avec cette photo plus ancienne la ferait disparaître.
+      if (ecrituresLocales.current === ecrituresAvant) {
+        const aJour = reappliquer(frais, lireFile(userId))
+        setCarnet(aJour)
+        ecrireMiroir(userId, aJour)
+        setErreur(null)
+      }
     } catch (err) {
       if (estErreurReseau(err)) {
         setEnLigne(false)          // On garde ce que le miroir contient.
@@ -181,6 +198,16 @@ export function CarnetProvider({ userId, children }: { userId: string; children:
       await rafraichir()
     })()
   }, [rafraichir, viderLaFile])
+
+  /* Le navigateur ne signale pas toujours le retour du réseau (couverture
+     faible, portail Wi-Fi, serveur qui répond mal) : tant qu'il reste des
+     modifications en attente, on retente de temps en temps. */
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (lireFile(userId).length > 0) void viderLaFile().then(rafraichir)
+    }, 20_000)
+    return () => window.clearInterval(id)
+  }, [userId, rafraichir, viderLaFile])
 
   /* Reprise dès que le réseau revient, et au retour sur l'application. */
   useEffect(() => {
@@ -248,9 +275,10 @@ export function CarnetProvider({ userId, children }: { userId: string; children:
         visites: c.visites.filter((v) => v.personne_id !== id),
       }))
       // La base supprime les visites en cascade.
+      setEnAttente(retirerVisitesDe(userId, id).length)
       await pousser('personnes', 'delete', { id })
     },
-    [appliquer, pousser],
+    [appliquer, pousser, userId],
   )
 
   const enregistrerVisite = useCallback(
@@ -324,6 +352,38 @@ function profilVierge(id: string): Profil {
     chrono_debut: null,
     is_admin: false,
   }
+}
+
+/** Remet par-dessus l'état du serveur ce qui n'y est pas encore arrivé,
+ *  pour que l'écran montre toujours le carnet tel que l'utilisateur l'a laissé. */
+function reappliquer(base: Carnet, file: EcritureEnAttente[]): Carnet {
+  let c = base
+  for (const e of file) {
+    const suppression = e.operation === 'delete'
+    const id = e.ligne.id as string
+    switch (e.table) {
+      case 'profils':
+        if (!suppression) c = { ...c, profil: e.ligne as unknown as Profil }
+        break
+      case 'sorties':
+        c = { ...c, sorties: suppression ? c.sorties.filter((x) => x.id !== id) : remplacer(c.sorties, e.ligne as unknown as Sortie) }
+        break
+      case 'personnes':
+        c = {
+          ...c,
+          personnes: suppression ? c.personnes.filter((x) => x.id !== id) : remplacer(c.personnes, e.ligne as unknown as Personne),
+          visites: suppression ? c.visites.filter((v) => v.personne_id !== id) : c.visites,
+        }
+        break
+      case 'visites':
+        c = { ...c, visites: suppression ? c.visites.filter((x) => x.id !== id) : remplacer(c.visites, e.ligne as unknown as Visite) }
+        break
+      case 'rapports':
+        c = { ...c, rapports: suppression ? c.rapports.filter((x) => x.id !== id) : remplacer(c.rapports, e.ligne as unknown as Rapport) }
+        break
+    }
+  }
+  return c
 }
 
 function remplacer<T extends { id: string }>(liste: T[], ligne: T): T[] {
