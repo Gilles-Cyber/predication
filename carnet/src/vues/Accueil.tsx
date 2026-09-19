@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCarnet } from '../donnees/CarnetContext'
 import { Ico } from '../composants/Icones'
 import { ZoneRappels } from '../composants/ZoneRappels'
+import { InvitationInstallation } from '../composants/Installation'
 import { Carte, LigneSortie, PastilleDate, Stat, TeteCarte, Vide } from '../composants/Briques'
 import {
   coursDuMois, etatChrono, joursDistincts, objectifMensuel, personneParId,
@@ -19,9 +20,10 @@ type Props = {
   onOuvrirSortie: (depart: BrouillonSortie) => void
   onOuvrirPersonne: (id: string) => void
   onAllerJournal: () => void
+  onNouvellePersonne: () => void
 }
 
-export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Props) {
+export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal, onNouvellePersonne }: Props) {
   const { carnet, majProfil } = useCarnet()
   const cle = moisCle(aujourdhui())
 
@@ -39,6 +41,9 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
 
   return (
     <>
+      {/* Pas d'invitation pendant une sortie : on a autre chose en tête. */}
+      <InvitationInstallation masquee={Boolean(carnet.profil?.chrono_debut)} />
+
       <BlocChrono
         profil={carnet.profil}
         onDemarrer={() => majProfil({ chrono_debut: new Date().toISOString() })}
@@ -76,6 +81,7 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
           })
         }}
         onSaisirAlaMain={() => onOuvrirSortie({})}
+        onNouvellePersonne={onNouvellePersonne}
       />
 
       {serie > 0 && (
@@ -162,7 +168,7 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
 /* ---------------------------------------------------------------- */
 
 function BlocChrono({
-  profil, onDemarrer, onPause, onReprendre, onAnnuler, onTerminer, onSaisirAlaMain,
+  profil, onDemarrer, onPause, onReprendre, onAnnuler, onTerminer, onSaisirAlaMain, onNouvellePersonne,
 }: {
   profil: Profil | null
   onDemarrer: () => void
@@ -171,6 +177,7 @@ function BlocChrono({
   onAnnuler: () => void
   onTerminer: () => void
   onSaisirAlaMain: () => void
+  onNouvellePersonne: () => void
 }) {
   const [, retracer] = useState(0)
   const [brouillon, setBrouillon] = useState('')
@@ -268,9 +275,14 @@ function BlocChrono({
           placeholder="Nom, adresse, ce qui a été dit, quand repasser…"
           onChange={(e) => setBrouillon(e.target.value)}
         />
-        <button className="btn btn-blanc btn-sm" onClick={ajouterNote} disabled={!brouillon.trim()}>
-          <Ico nom="plus" /> Ajouter la note
-        </button>
+        <div className="chrono-notes-actions">
+          <button className="btn btn-blanc btn-sm" onClick={ajouterNote} disabled={!brouillon.trim()}>
+            <Ico nom="plus" /> Ajouter la note
+          </button>
+          <button className="btn btn-sm" onClick={onNouvellePersonne}>
+            <Ico nom="personnes" /> Nouvelle personne
+          </button>
+        </div>
 
         {notes.length > 0 && (
           <>

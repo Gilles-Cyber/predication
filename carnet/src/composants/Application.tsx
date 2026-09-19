@@ -11,9 +11,9 @@ import { ModaleSortie, type BrouillonSortie } from '../modales/ModaleSortie'
 import { ModalePersonne } from '../modales/ModalePersonne'
 import { ModaleVisite } from '../modales/ModaleVisite'
 import { useToast } from './Toast'
-import { duree, pad } from '../lib/dates'
+import { aujourdhui, dateMoyenne, duree, pad } from '../lib/dates'
 import { etatChrono, minutesSortie, remiseAZeroChrono } from '../lib/calculs'
-import { ecrireNotes } from '../lib/notesSortie'
+import { ecrireNotes, lireNotes } from '../lib/notesSortie'
 import { appliquerAccent, ecrireAccent, lireAccent, type AccentId } from '../lib/accents'
 import type { Personne, Visite } from '../lib/types'
 
@@ -41,6 +41,8 @@ export function Application({ email }: { email: string }) {
   const [personneOuverte, setPersonneOuverte] = useState<string | null>(null)
   const [brouillonSortie, setBrouillonSortie] = useState<BrouillonSortie | null>(null)
   const [brouillonPersonne, setBrouillonPersonne] = useState<Partial<Personne> | null>(null)
+  // Fiche ouverte depuis le chrono, devant une porte : on reste où l'on est.
+  const [personneAlaPorte, setPersonneAlaPorte] = useState(false)
   const [brouillonVisite, setBrouillonVisite] = useState<Partial<Visite> | null>(null)
   const [accent, setAccent] = useState<AccentId>(() => lireAccent())
 
@@ -155,6 +157,10 @@ export function Application({ email }: { email: string }) {
                 onOuvrirSortie={setBrouillonSortie}
                 onOuvrirPersonne={(id) => { setPersonneOuverte(id); setVue('personnes') }}
                 onAllerJournal={() => aller('journal')}
+                onNouvellePersonne={() => {
+                  setPersonneAlaPorte(true)
+                  setBrouillonPersonne({ statut: 'visite' })
+                }}
               />
             )}
             {vue === 'journal' && (
@@ -224,13 +230,51 @@ export function Application({ email }: { email: string }) {
         ouverte={brouillonPersonne !== null}
         depart={brouillonPersonne}
         nouvelId={nouvelId}
-        onFermer={() => setBrouillonPersonne(null)}
-        onEnregistrer={async (p) => {
+        onFermer={() => { setBrouillonPersonne(null); setPersonneAlaPorte(false) }}
+        onEnregistrer={async (p, retour) => {
           const nouvelle = !brouillonPersonne?.id
+          const alaPorte = personneAlaPorte
           setBrouillonPersonne(null)
+          setPersonneAlaPorte(false)
           await enregistrerPersonne(p)
-          if (nouvelle) { setPersonneOuverte(p.id); setVue('personnes') }
-          toast('Fiche enregistrée.')
+
+          // Un retour prévu = une première visite notée, qui porte la date
+          // (et l'heure) du prochain passage : c'est elle que « À revoir » et
+          // les rappels lisent. Enregistrée après la fiche : l'ordre compte.
+          if (nouvelle && retour) {
+            await enregistrerVisite({
+              id: nouvelId(),
+              personne_id: p.id,
+              date: aujourdhui(),
+              minutes: 0,
+              sujet: 'Première rencontre',
+              publication: '',
+              question: '',
+              prochaine_visite: retour.date,
+              prochaine_heure: retour.heure || null,
+              notes: '',
+            })
+          }
+
+          // Pendant une sortie, la rencontre s'ajoute aux notes de la sortie.
+          const profil = carnet.profil
+          if (nouvelle && profil?.chrono_debut) {
+            const suite = retour
+              ? ` — à revoir le ${dateMoyenne(retour.date)}${retour.heure ? ` à ${retour.heure}` : ''}`
+              : ''
+            ecrireNotes(profil.id, profil.chrono_debut, [
+              ...lireNotes(profil.id, profil.chrono_debut),
+              { t: Date.now(), texte: `Nouvelle personne : ${p.nom}${p.adresse ? ` (${p.adresse})` : ''}${suite}` },
+            ])
+          }
+
+          // À la porte, on reste sur l'écran du chrono ; sinon on ouvre la fiche.
+          if (nouvelle && !alaPorte) { setPersonneOuverte(p.id); setVue('personnes') }
+          toast(
+            retour
+              ? `${p.nom} enregistré(e) — retour prévu le ${dateMoyenne(retour.date)}${retour.heure ? ` à ${retour.heure}` : ''}.`
+              : 'Fiche enregistrée.',
+          )
         }}
         onSupprimer={async (id) => {
           if (!confirm('Supprimer cette personne et ses visites ?')) return

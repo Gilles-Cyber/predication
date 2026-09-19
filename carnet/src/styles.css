@@ -279,6 +279,34 @@ main { padding: 0 18px 24px; display: block; }
 .chrono--pause .chrono-valeur { opacity: .75; }
 .chrono-boutons { flex-wrap: wrap; }
 
+.panneau-intro + .panneau-intro { margin-top: 8px; }
+
+/* Champ mot de passe avec bouton « afficher / masquer » */
+.champ-mdp { position: relative; display: block; }
+.champ > .champ-mdp { font: inherit; color: inherit; letter-spacing: normal; }
+.champ-mdp input { padding-right: 46px; }
+.btn-oeil {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--encre-doux); cursor: pointer;
+}
+.btn-oeil:hover { background: var(--surface-2); color: var(--encre); }
+.btn-oeil[aria-pressed="true"] { color: var(--accent); }
+.btn-oeil:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Invitation à installer l'application */
+.invitation-installation {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  padding: 12px 14px; border-radius: var(--r);
+  background: var(--accent-doux); color: var(--accent-fort);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.invitation-icone { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--surface, #fff); }
+.invitation-icone .ico { width: 20px; height: 20px; }
+.invitation-texte { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; line-height: 1.4; }
+.invitation-texte strong { font-size: 14.5px; }
+.invitation-actions { display: flex; gap: 8px; margin-left: auto; }
+
 /* Rendez-vous et rappels : bien visibles, pas cachés dans les réglages */
 .rdv {
   margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px;
@@ -306,6 +334,7 @@ main { padding: 0 18px 24px; display: block; }
 .chrono-notes textarea::placeholder { color: var(--plein-texte); opacity: .6; }
 .chrono-notes textarea:focus { outline: 2px solid var(--plein-texte); outline-offset: 1px; }
 .chrono-notes .btn:disabled { opacity: .55; cursor: default; }
+.chrono-notes-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .chrono-notes-liste { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .chrono-notes-liste li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.12); font-size: 14px; line-height: 1.4; }
 .chrono-note-heure { font-variant-numeric: tabular-nums; opacity: .8; flex: none; }

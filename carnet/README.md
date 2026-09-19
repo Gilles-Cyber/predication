@@ -97,6 +97,14 @@ comptes) ; il l'indique clairement.
   cours. Fermer la fenêtre de fin sans enregistrer ne vide ni le chrono ni les
   notes.
 
+- **Nouvelle personne, à la porte** : le bouton « Nouvelle personne » de la zone
+  de notes ouvre la fiche avec le statut « Nouvelle visite » déjà choisi, sans
+  quitter l'écran du chrono. La section **Revenir la voir** (« Demain », « Dans
+  1 semaine » ou une date, et une heure facultative) note la rencontre comme
+  première visite portant ce prochain passage : la personne apparaît dans
+  « À revoir » et le rappel s'y rattache. La rencontre s'ajoute aussi aux notes
+  de la sortie. Cette première visite compte parmi les « visites notées ».
+
 La pause s'appuie sur deux colonnes du profil : à créer une fois dans
 Supabase avec [`supabase/005_chrono_pause.sql`](supabase/005_chrono_pause.sql)
 (à lancer **avant** de mettre l'application en ligne ; sans elle, seul le
@@ -188,6 +196,28 @@ diront si un envoi est refusé.
 à l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil), puis de
 rouvrir l'application depuis cette icône — Safari seul ne les permet pas.
 L'écran des réglages le rappelle automatiquement sur ces appareils.
+
+---
+
+## Installer l'application (PWA)
+
+Le carnet s'installe sur l'écran d'accueil comme une vraie application : ouverture
+en un appui, plein écran, utilisable sans réseau (et rappels sur iPhone).
+
+- **Une invitation** apparaît en haut de l'accueil tant que l'application n'est
+  pas installée (« Installer » / « Plus tard » ; « Plus tard » la fait taire 14
+  jours). Elle se cache pendant une sortie. Selon l'appareil, elle propose le
+  bouton d'installation (Chrome, Edge, Samsung Internet) ou explique quoi faire
+  (Safari sur iPhone/iPad : Partager → Sur l'écran d'accueil).
+- **Réglages n'a pas de bouton d'installation** : quand l'application est ouverte
+  comme application installée, une simple mention « Installée sur cet appareil »
+  s'y affiche, rien d'autre.
+- **Piège fréquent** : un lien ouvert depuis WhatsApp, Facebook, etc. s'ouvre dans
+  le navigateur intégré de cette application, qui ne sait pas installer. L'app le
+  détecte et demande d'ouvrir le lien dans Chrome.
+
+Code : `src/lib/installation.ts` (l'événement du navigateur, l'état) et
+`src/composants/Installation.tsx` (l'invitation et la mention).
 
 ---
 

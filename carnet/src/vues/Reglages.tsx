@@ -11,6 +11,7 @@ import { ACCENTS, type AccentId } from '../lib/accents'
 import type { CompteAdmin, Personne, Profil, Rapport, Sortie, Visite } from '../lib/types'
 import * as Rappels from '../notifications/rappels'
 import { LIBELLES_ETAT, useRappels } from '../composants/ZoneRappels'
+import { MentionInstallee } from '../composants/Installation'
 
 type Props = {
   email: string
@@ -201,6 +202,8 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
           />
         </div>
       </Carte>
+
+      <MentionInstallee />
 
       <CarteRappels />
 

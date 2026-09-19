@@ -8,6 +8,7 @@ export function Connexion() {
   const [mode, setMode] = useState<Mode>('connexion')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
+  const [voirMotDePasse, setVoirMotDePasse] = useState(false)
   const [nom, setNom] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [occupe, setOccupe] = useState(false)
@@ -82,6 +83,11 @@ export function Connexion() {
             endroit et retrouvés sur tous vos appareils. Votre carnet n’est visible que
             de vous.
           </p>
+          <p className="panneau-intro">
+            Connectez-vous ou créez votre compte avant de commencer : c’est ce qui met vos
+            notes en sécurité en ligne. Si vous perdez votre téléphone, vous les retrouvez
+            en vous reconnectant.
+          </p>
         </div>
 
         <div className="bascule-mode" role="group" aria-label="Connexion ou inscription">
@@ -124,12 +130,22 @@ export function Connexion() {
           </label>
           <label className="champ">
             <span>Mot de passe</span>
-            <input
-              type="password" name="password" required minLength={8}
-              autoComplete={mode === 'inscription' ? 'new-password' : 'current-password'}
-              value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)}
-              placeholder={mode === 'inscription' ? '8 caractères au minimum' : ''}
-            />
+            <span className="champ-mdp">
+              <input
+                type={voirMotDePasse ? 'text' : 'password'} name="password" required minLength={8}
+                autoComplete={mode === 'inscription' ? 'new-password' : 'current-password'}
+                value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)}
+                placeholder={mode === 'inscription' ? '8 caractères au minimum' : ''}
+              />
+              <button
+                type="button" className="btn-oeil"
+                aria-pressed={voirMotDePasse}
+                aria-label={voirMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                onClick={() => setVoirMotDePasse((v) => !v)}
+              >
+                <Ico nom={voirMotDePasse ? 'oeil-barre' : 'oeil'} />
+              </button>
+            </span>
           </label>
 
           {erreur && <p className="message message-erreur">{erreur}</p>}

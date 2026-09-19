@@ -4,7 +4,7 @@ export const NOMS_ICONES = [
   'accueil', 'journal', 'personnes', 'rapport', 'reglages', 'plus', 'play',
   'stop', 'crayon', 'poubelle', 'copie', 'imprimer', 'fleche-g', 'fleche-d',
   'check', 'cloche', 'retour', 'livre', 'soleil', 'nuage', 'sortie',
-  'flamme', 'partager', 'pdf', 'compagnon', 'pause',
+  'flamme', 'partager', 'pdf', 'compagnon', 'pause', 'installer', 'oeil', 'oeil-barre',
 ] as const
 
 export type NomIcone = (typeof NOMS_ICONES)[number]
@@ -93,6 +93,19 @@ export function SpriteIcones() {
         <path d="M6 2.5h7.5L18.5 7.5V21a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z" />
         <path d="M13.5 2.5v5h5" />
         <path d="M12 10.5v6M9 14l3 3 3-3" />
+      </symbol>
+      <symbol id="i-installer" viewBox="0 0 24 24">
+        <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
+        <path d="M12 7.5v6M9.3 11l2.7 2.7 2.7-2.7M10 18h4" />
+      </symbol>
+      <symbol id="i-oeil" viewBox="0 0 24 24">
+        <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-oeil-barre" viewBox="0 0 24 24">
+        <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+        <path d="M4 4l16 16" />
       </symbol>
       <symbol id="i-pause" viewBox="0 0 24 24">
         <rect x="6.5" y="5" width="4" height="14" rx="1" />
