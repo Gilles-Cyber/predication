@@ -1,10 +1,19 @@
-# Carnet de prédication
+# Carnet de prédication — ancienne version (sans compte)
+
+> **Cette version n'est plus proposée.** Le carnet actuel est dans le dossier
+> [`carnet/`](carnet/README.md) : il demande de se connecter ou de créer un compte
+> avant tout usage, et sauvegarde tout en ligne (rien n'est perdu si on perd son
+> téléphone). Adresse : <https://carnet-nine-blond.vercel.app/>
+>
+> Ouvrir cette ancienne page affiche maintenant un écran qui renvoie vers le carnet
+> en ligne (voir « La porte » plus bas). Elle reste dans le dépôt pour l'histoire et
+> pour permettre à qui aurait déjà des données dedans de les récupérer.
 
 Petite application pour noter son activité de prédication : les heures, les jours
 de service, et les personnes rencontrées en route.
 
-Elle fonctionne **sans connexion Internet et sans compte**. Tout ce qui est saisi
-reste sur l'appareil, dans la mémoire du navigateur. Rien n'est envoyé nulle part.
+Elle fonctionnait **sans connexion Internet et sans compte**. Tout ce qui était saisi
+restait sur l'appareil, dans la mémoire du navigateur. Rien n'était envoyé nulle part.
 
 ---
 
@@ -48,21 +57,24 @@ reste sur l'appareil, dans la mémoire du navigateur. Rien n'est envoyé nulle p
 
 ---
 
-## La version en ligne
+## La porte (ancienne version retirée)
 
-La page est publiée ici :
+Cette page a aussi été publiée comme Artifact
+(<https://claude.ai/artifact/63A2tpx8HFxG3eUwaZz6pi>). **Ne plus partager ce lien** :
+donnez plutôt <https://carnet-nine-blond.vercel.app/>, qui commence par la connexion
+ou l'inscription.
 
-<https://claude.ai/code/artifact/28cabf56-0e2c-45af-acd8-dad6cc15250b>
+Pour éviter qu'on s'en serve sans compte, la page affiche désormais une « porte »
+(`assets/porte.js` et `assets/porte.css`) :
 
-Elle est **privée par défaut**. Pour que votre ami puisse l’ouvrir, il faut la
-partager depuis le menu de partage de la page.
+- **aucune donnée sur l'appareil** : écran « Cette version n'est plus utilisée » et
+  bouton vers le carnet en ligne ; l'ancienne application reste cachée ;
+- **des données existent déjà** (clé `carnet-predication-v1`) : l'écran propose en plus
+  « Récupérer mes anciennes données », qui rouvre l'ancienne application avec un
+  bandeau expliquant la marche à suivre — Réglages → *Enregistrer une sauvegarde*,
+  puis dans le nouveau carnet Réglages → *Importer un fichier*. Rien n'est effacé.
 
-Sur son téléphone : ouvrir le lien, puis **Ajouter à l’écran d’accueil**.
-Ce qu’il saisit est enregistré dans le navigateur de **son** appareil, sous
-l’adresse de cette page : personne d’autre ne le voit, pas même vous.
-Les mises à jour de la page ne l’effacent pas.
-
-Pour regénérer cette version après une modification du projet :
+Pour regénérer la version publiable après une modification du projet :
 
 ```bash
 python build-artefact.py
@@ -107,6 +119,7 @@ en place sur n'importe quel appareil.
 index.html               la page et les fenêtres de saisie
 assets/styles.css        l'apparence (thème clair et sombre, impression)
 assets/app.js            toute la logique et les calculs
+assets/porte.js, .css    l'écran qui renvoie vers le carnet en ligne
 icone.svg                l'icône de l'application
 manifest.webmanifest     permet l'installation sur le téléphone
 build-artefact.py        assemble la version en ligne (un seul fichier)

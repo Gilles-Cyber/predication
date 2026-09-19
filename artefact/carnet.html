@@ -554,7 +554,77 @@ dialog.feuille-modale form { display: flex; flex-direction: column; max-height: 
   .feuille-entete { border-bottom: 2px solid #000; }
 }
 
+/* ---------------- Porte de l'ancienne version ---------------- */
+.porte-active .app, .porte-active .fab, .porte-active dialog { display: none !important; }
+
+.porte {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+  display: grid; place-items: center; padding: 24px 18px;
+  background: var(--fond);
+}
+.porte-carte {
+  width: min(480px, 100%); display: flex; flex-direction: column; gap: 16px;
+  padding: 26px 22px; border-radius: var(--r);
+  background: var(--surface); border: 1px solid var(--trait); box-shadow: var(--ombre-forte);
+}
+.porte-marque {
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600;
+}
+.porte-carte h1 { font-size: 23px; line-height: 1.25; }
+.porte-carte p { color: var(--encre-doux); font-size: 14.5px; line-height: 1.55; }
+.porte-carte p strong { color: var(--encre); }
+.porte-carte a.btn { text-decoration: none; text-align: center; }
+.porte-donnees {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; border-radius: 12px; background: var(--or-doux);
+}
+.porte-donnees p { color: var(--encre); font-size: 13.5px; }
+
+.bandeau-ancienne {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 10px 16px; font-size: 13px; line-height: 1.4;
+  background: var(--or-doux); color: var(--encre); border-bottom: 1px solid var(--trait);
+}
+.bandeau-ancienne a { color: var(--accent-fort); font-weight: 600; }
+
 </style>
+
+<!-- Porte : l'ancienne version (sans compte, données sur l'appareil seulement) n'est plus proposée. -->
+<div id="porte" class="porte" hidden>
+  <div class="porte-carte">
+    <p class="porte-marque">Carnet de prédication</p>
+    <h1>Cette version n’est plus utilisée</h1>
+    <p>
+      Elle garde tout <strong>uniquement sur cet appareil</strong>, sans compte :
+      si vous perdez votre téléphone, vous perdez tout.
+    </p>
+    <p>
+      Le carnet est maintenant en ligne. <strong>Connectez-vous ou créez votre compte</strong> :
+      tout est sauvegardé et vous le retrouvez sur tous vos appareils.
+    </p>
+    <a class="btn btn-plein btn-large" href="https://carnet-nine-blond.vercel.app/" target="_blank" rel="noopener">
+      Ouvrir le carnet et me connecter
+    </a>
+    <div id="porte-donnees" class="porte-donnees" hidden>
+      <p>
+        Cet appareil contient déjà des données de l’ancienne version
+        (<span id="porte-compte"></span>). Ne les perdez pas : récupérez-les d’abord.
+      </p>
+      <button type="button" class="btn btn-contour" id="porte-recuperer">Récupérer mes anciennes données</button>
+    </div>
+  </div>
+</div>
+
+<div id="bandeau-ancienne" class="bandeau-ancienne" hidden>
+  <span>
+    <strong>Ancienne version, sans sauvegarde en ligne.</strong>
+    Réglages → « Sauvegarde » pour enregistrer un fichier, puis
+    <a href="https://carnet-nine-blond.vercel.app/" target="_blank" rel="noopener">ouvrez le carnet en ligne</a>,
+    créez votre compte et choisissez Réglages → « Importer un fichier ».
+  </span>
+</div>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3.5 10.8 12 4l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/></symbol>
@@ -764,6 +834,52 @@ dialog.feuille-modale form { display: flex; flex-direction: column; max-height: 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* =========================================================================
+   Porte de l'ancienne version.
+
+   Cette version garde tout sur l'appareil, sans compte : perdre le téléphone,
+   c'est tout perdre. Elle n'est donc plus proposée : qui arrive ici est
+   renvoyé vers le carnet en ligne, où l'on commence par se connecter ou créer
+   un compte.
+
+   Une seule exception : si cet appareil contient déjà des données de cette
+   version, on donne un accès pour les récupérer (Réglages → sauvegarde) et les
+   importer dans le nouveau carnet. Rien n'est effacé.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var CLE = 'carnet-predication-v1';
+  var porte = document.getElementById('porte');
+  if (!porte) return;
+
+  var sessions = 0, contacts = 0, visites = 0;
+  try {
+    var d = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (d) {
+      sessions = (d.sessions || []).length;
+      contacts = (d.contacts || []).length;
+      visites = (d.visites || []).length;
+    }
+  } catch (err) { /* stockage illisible : on l'ignore */ }
+
+  document.body.classList.add('porte-active');
+  porte.hidden = false;
+
+  if (sessions + contacts + visites === 0) return;
+
+  function pluriel(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); }
+  document.getElementById('porte-compte').textContent =
+    pluriel(sessions, 'sortie') + ', ' + pluriel(contacts, 'personne') + ', ' + pluriel(visites, 'visite');
+  document.getElementById('porte-donnees').hidden = false;
+
+  document.getElementById('porte-recuperer').addEventListener('click', function () {
+    document.body.classList.remove('porte-active');
+    porte.hidden = true;
+    document.getElementById('bandeau-ancienne').hidden = false;
+  });
+})();
+
 /* =========================================================================
    Carnet de prédication
    Application entièrement locale : rien n'est envoyé sur Internet,

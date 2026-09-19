@@ -22,8 +22,10 @@ def lire(chemin):
 
 def main():
     page = lire('index.html')
-    css = lire('assets/styles.css')
-    js = lire('assets/app.js')
+    # La porte (assets/porte.*) passe avant l'application : elle décide de
+    # ce qui s'affiche avant que celle-ci ne démarre.
+    css = '\n'.join([lire('assets/styles.css'), lire('assets/porte.css')])
+    js = '\n'.join([lire('assets/porte.js'), lire('assets/app.js')])
 
     corps = re.search(r'<body>(.*)</body>', page, re.S)
     if not corps:
@@ -31,10 +33,12 @@ def main():
     corps = corps.group(1)
 
     # Le script est reinjecte en ligne : on retire la balise externe.
-    corps = corps.replace('<script src="assets/app.js"></script>', '').strip()
+    for balise in ('<script src="assets/porte.js"></script>', '<script src="assets/app.js"></script>'):
+        corps = corps.replace(balise, '')
+    corps = corps.strip()
 
-    for marqueur, fichier in (('</style>', 'assets/styles.css'),
-                              ('</script>', 'assets/app.js')):
+    for marqueur, fichier in (('</style>', 'assets/styles.css + porte.css'),
+                              ('</script>', 'assets/porte.js + app.js')):
         source = css if marqueur == '</style>' else js
         if marqueur in source:
             raise SystemExit('%s contient %s : impossible de l\'inliner tel quel.'
