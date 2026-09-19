@@ -30,7 +30,16 @@
   document.body.classList.add('porte-active');
   porte.hidden = false;
 
-  if (sessions + contacts + visites === 0) return;
+  var aDesDonnees = sessions + contacts + visites > 0;
+
+  /* Ouverte directement (pas dans un cadre) et sans rien à récupérer :
+     on va tout droit à la page de connexion du carnet en ligne. */
+  if (!aDesDonnees && window.top === window) {
+    window.location.replace(porte.querySelector('a').href);
+    return;
+  }
+
+  if (!aDesDonnees) return;
 
   function pluriel(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); }
   document.getElementById('porte-compte').textContent =

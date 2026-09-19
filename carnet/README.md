@@ -49,6 +49,28 @@ npm run dev
 
 ---
 
+## Mise en ligne (Vercel)
+
+Le dépôt contient aussi l'ancienne version à sa racine ; `vercel.json` (à la racine)
+dit à Vercel de construire **ce dossier** (`carnet/`) et de ne publier que
+`carnet/dist`, quel que soit le « Root Directory » du projet. Sans ça, Vercel
+publierait la racine telle quelle : l'ancienne app, et tous les fichiers du dépôt.
+
+Dans **Vercel → Settings → Environment Variables**, définir (puis redéployer) :
+
+| Variable | Rôle |
+|---|---|
+| `VITE_SUPABASE_URL` | adresse du projet Supabase (obligatoire) |
+| `VITE_SUPABASE_ANON_KEY` | clé `anon` publique (obligatoire) |
+| `VITE_VAPID_PUBLIC_KEY` | active les rappels de visite (facultatif) |
+
+Les valeurs sont dans `.env.local` (et `supabase/vapid-cles.local.txt` pour la clé
+de rappels). Elles sont lues **à la construction** : les changer demande un
+nouveau déploiement. Sans les deux premières, le site affiche « Il manque la clé
+du coffre ».
+
+---
+
 ## Ce qui se passe sans réseau
 
 On note ses heures en prédication, parfois sans connexion. L'application ne

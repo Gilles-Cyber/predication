@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd carnet && npm install",
+  "buildCommand": "cd carnet && npm run build",
+  "outputDirectory": "carnet/dist"
+}

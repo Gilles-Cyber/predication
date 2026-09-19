@@ -3,7 +3,7 @@
 > **Cette version n'est plus proposée.** Le carnet actuel est dans le dossier
 > [`carnet/`](carnet/README.md) : il demande de se connecter ou de créer un compte
 > avant tout usage, et sauvegarde tout en ligne (rien n'est perdu si on perd son
-> téléphone). Adresse : <https://carnet-nine-blond.vercel.app/>
+> téléphone). Adresse : <https://predcation.vercel.app/>
 >
 > Ouvrir cette ancienne page affiche maintenant un écran qui renvoie vers le carnet
 > en ligne (voir « La porte » plus bas). Elle reste dans le dépôt pour l'histoire et
@@ -61,7 +61,7 @@ restait sur l'appareil, dans la mémoire du navigateur. Rien n'était envoyé nu
 
 Cette page a aussi été publiée comme Artifact
 (<https://claude.ai/artifact/63A2tpx8HFxG3eUwaZz6pi>). **Ne plus partager ce lien** :
-donnez plutôt <https://carnet-nine-blond.vercel.app/>, qui commence par la connexion
+donnez plutôt <https://predcation.vercel.app/>, qui commence par la connexion
 ou l'inscription.
 
 Pour éviter qu'on s'en serve sans compte, la page affiche désormais une « porte »
