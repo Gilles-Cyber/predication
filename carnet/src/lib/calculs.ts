@@ -5,6 +5,38 @@ import { SERVICES } from './constantes'
 import { anneeService, aujourdhui, joursDecales, lundiDeLaSemaine, minutesEntre, moisCle } from './dates'
 import type { Carnet, Personne, Profil, Sortie, Visite } from './types'
 
+/** Où en est la sortie en cours. Le temps compté est celui que le chrono
+ *  affiche : il s'arrête pendant une pause. `pauseTerminee` est le total des
+ *  pauses déjà finies ; `pauseDepuis` la pause en cours, s'il y en a une. */
+export type EtatChrono = {
+  secondes: number
+  enPause: boolean
+  debut: Date
+  pauseDepuis: Date | null
+  pauseTerminee: number
+}
+
+export function etatChrono(profil: Profil | null, maintenant: number): EtatChrono | null {
+  if (!profil?.chrono_debut) return null
+  const debut = new Date(profil.chrono_debut)
+  const pauseDepuis = profil.chrono_pause_depuis ? new Date(profil.chrono_pause_depuis) : null
+  const pauseTerminee = profil.chrono_pause_secondes ?? 0
+  // Pendant une pause, le temps se fige à l'instant où elle a commencé.
+  const borne = pauseDepuis ? pauseDepuis.getTime() : maintenant
+  const secondes = Math.max(0, Math.floor((borne - debut.getTime()) / 1000) - pauseTerminee)
+  return { secondes, enPause: pauseDepuis !== null, debut, pauseDepuis, pauseTerminee }
+}
+
+/** Ce qu'il faut écrire au profil pour vider le chrono. Les colonnes de
+ *  pause ne sont envoyées que si elles servent : tant qu'on n'a jamais mis
+ *  en pause, l'écriture reste celle d'avant la migration 005. */
+export function remiseAZeroChrono(profil: Profil | null): Partial<Profil> {
+  const avecPause = Boolean(profil?.chrono_pause_depuis) || (profil?.chrono_pause_secondes ?? 0) > 0
+  return avecPause
+    ? { chrono_debut: null, chrono_pause_depuis: null, chrono_pause_secondes: 0 }
+    : { chrono_debut: null }
+}
+
 /** Temps réellement passé en prédication sur une sortie. */
 export function minutesSortie(s: Sortie): number {
   return Math.max(0, minutesEntre(s.heure_debut, s.heure_fin) - (s.pause_minutes || 0))

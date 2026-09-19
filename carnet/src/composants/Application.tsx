@@ -11,8 +11,8 @@ import { ModaleSortie, type BrouillonSortie } from '../modales/ModaleSortie'
 import { ModalePersonne } from '../modales/ModalePersonne'
 import { ModaleVisite } from '../modales/ModaleVisite'
 import { useToast } from './Toast'
-import { duree } from '../lib/dates'
-import { minutesSortie } from '../lib/calculs'
+import { duree, pad } from '../lib/dates'
+import { etatChrono, minutesSortie } from '../lib/calculs'
 import { appliquerAccent, ecrireAccent, lireAccent, type AccentId } from '../lib/accents'
 import type { Personne, Visite } from '../lib/types'
 
@@ -29,7 +29,7 @@ const ONGLETS: { id: Vue; icone: NomIcone; nom: string; sur: string; titre: stri
 
 export function Application({ email }: { email: string }) {
   const {
-    carnet, etat, enLigne, enAttente, erreur,
+    carnet, etat, enLigne, enAttente, erreur, majProfil,
     enregistrerSortie, supprimerSortie,
     enregistrerPersonne, supprimerPersonne,
     enregistrerVisite, supprimerVisite, nouvelId,
@@ -44,6 +44,7 @@ export function Application({ email }: { email: string }) {
   const [accent, setAccent] = useState<AccentId>(() => lireAccent())
 
   const onglet = ONGLETS.find((o) => o.id === vue)!
+  const chrono = etatChrono(carnet.profil, Date.now())
 
   /* Le thème choisi dans les réglages pilote la page entière. */
   useEffect(() => {
@@ -121,10 +122,13 @@ export function Application({ email }: { email: string }) {
             <h1 className="topbar-titre">{onglet.titre}</h1>
           </div>
           <div className="topbar-actions">
-            {carnet.profil?.chrono_debut && vue !== 'accueil' && (
-              <button className="chrono-pilule" onClick={() => aller('accueil')}>
+            {chrono && vue !== 'accueil' && (
+              <button
+                className={chrono.enPause ? 'chrono-pilule chrono-pilule--pause' : 'chrono-pilule'}
+                onClick={() => aller('accueil')}
+              >
                 <span className="point" />
-                {duree((Date.now() - new Date(carnet.profil.chrono_debut).getTime()) / 60000)}
+                {chrono.enPause && 'Pause · '}{duree(chrono.secondes / 60)}
               </button>
             )}
           </div>
@@ -188,6 +192,19 @@ export function Application({ email }: { email: string }) {
           setBrouillonSortie(null)
           await enregistrerSortie(s)
           toast(`${duree(minutesSortie({ ...s, user_id: '' }))} enregistrées.`)
+        }}
+        onDemarrer={(debut, pauseMinutes) => {
+          if (carnet.profil?.chrono_debut) {
+            toast('Une sortie est déjà en cours : terminez-la ou annulez-la d’abord.')
+            return
+          }
+          setBrouillonSortie(null)
+          void majProfil({
+            chrono_debut: debut.toISOString(),
+            ...(pauseMinutes > 0 ? { chrono_pause_secondes: pauseMinutes * 60 } : {}),
+          })
+          toast(`Sortie commencée à ${pad(debut.getHours())}:${pad(debut.getMinutes())}.`)
+          aller('accueil')
         }}
         onSupprimer={async (id) => {
           if (!confirm('Supprimer cette sortie ?')) return

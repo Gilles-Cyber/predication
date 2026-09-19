@@ -422,6 +422,9 @@ function estErreurReseau(err: unknown): boolean {
 
 function messageErreur(err: unknown): string {
   const brut = (err as { message?: string })?.message ?? String(err)
+  if (brut.includes('chrono_pause')) {
+    return 'La pause du chrono n’est pas encore activée sur la base (voir supabase/005_chrono_pause.sql).'
+  }
   if (brut.includes('row-level security')) {
     return "Cette donnée ne vous appartient pas : enregistrement refusé."
   }

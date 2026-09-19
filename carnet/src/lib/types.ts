@@ -10,6 +10,10 @@ export type Profil = {
   objectif_heures: number | null
   theme: 'auto' | 'clair' | 'sombre'
   chrono_debut: string | null
+  /** Facultatifs : absents d'un profil lu avant la migration 005 ou gardé
+   *  avant l'arrivée de la pause. Voir etatChrono() pour les lire. */
+  chrono_pause_depuis?: string | null
+  chrono_pause_secondes?: number
   is_admin: boolean
 }
 

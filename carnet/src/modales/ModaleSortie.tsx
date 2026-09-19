@@ -20,11 +20,14 @@ type Props = {
   onFermer: () => void
   onEnregistrer: (s: Omit<Sortie, 'user_id'>) => void
   onSupprimer?: (id: string) => void
+  /** Heure de début sans heure de fin : la sortie est « en cours » et sera
+   *  terminée plus tard depuis l'accueil. */
+  onDemarrer: (debut: Date, pauseMinutes: number) => void
   nouvelId: () => string
 }
 
 export function ModaleSortie({
-  ouverte, depart, onFermer, onEnregistrer, onSupprimer, nouvelId,
+  ouverte, depart, onFermer, onEnregistrer, onSupprimer, onDemarrer, nouvelId,
 }: Props) {
   // Rien n'est monté tant que la fenêtre est fermée : chaque ouverture
   // repart donc d'un formulaire propre.
@@ -35,13 +38,14 @@ export function ModaleSortie({
       onFermer={onFermer}
       onEnregistrer={onEnregistrer}
       onSupprimer={onSupprimer}
+      onDemarrer={onDemarrer}
       nouvelId={nouvelId}
     />
   )
 }
 
 function Formulaire({
-  depart, onFermer, onEnregistrer, onSupprimer, nouvelId,
+  depart, onFermer, onEnregistrer, onSupprimer, onDemarrer, nouvelId,
 }: Omit<Props, 'ouverte'> & { depart: BrouillonSortie }) {
   const enModification = Boolean(depart.id)
   const [date, setDate] = useState(depart.date ?? aujourdhui())
@@ -50,7 +54,11 @@ function Formulaire({
   const [pause, setPause] = useState(String(depart.pause_minutes ?? ''))
   const [formes, setFormes] = useState<string[]>(depart.formes ?? [])
   const [note, setNote] = useState(depart.note ?? '')
+  const [erreur, setErreur] = useState('')
 
+  // Une sortie déjà enregistrée a forcément une fin ; pour une nouvelle,
+  // l'heure de fin peut rester vide : on ne note alors que le départ.
+  const departSeul = !enModification && Boolean(debut) && !fin
   const minutes = Math.max(0, minutesEntre(debut, fin) - (Number(pause) || 0))
 
   function basculer(id: string) {
@@ -58,7 +66,17 @@ function Formulaire({
   }
 
   function valider() {
-    if (!date || !debut || !fin) return
+    if (!date || !debut) return
+    if (!fin) {
+      if (enModification) return
+      const heureDebut = new Date(`${date}T${debut}`)
+      if (heureDebut.getTime() > Date.now() + 60_000) {
+        setErreur('Cette heure de début est dans le futur : pour l’instant, on ne peut noter que ce qui a déjà commencé.')
+        return
+      }
+      onDemarrer(heureDebut, Number(pause) || 0)
+      return
+    }
     onEnregistrer({
       id: depart.id ?? nouvelId(),
       date,
@@ -76,6 +94,7 @@ function Formulaire({
       titre={enModification ? 'Modifier la sortie' : 'Noter une sortie'}
       onFermer={onFermer}
       onValider={valider}
+      libelleValider={departSeul ? 'Démarrer la sortie' : 'Enregistrer'}
       onSupprimer={enModification && onSupprimer ? () => onSupprimer(depart.id!) : undefined}
     >
       <label className="champ">
@@ -86,13 +105,27 @@ function Formulaire({
       <div className="grille-2">
         <label className="champ">
           <span>Heure de début</span>
-          <input type="time" required value={debut} onChange={(e) => setDebut(e.target.value)} />
+          <input
+            type="time" required value={debut}
+            onChange={(e) => { setDebut(e.target.value); setErreur('') }}
+          />
         </label>
         <label className="champ">
-          <span>Heure de fin</span>
-          <input type="time" required value={fin} onChange={(e) => setFin(e.target.value)} />
+          <span>{enModification ? 'Heure de fin' : 'Heure de fin (facultative)'}</span>
+          <input
+            type="time" required={enModification} value={fin}
+            onChange={(e) => { setFin(e.target.value); setErreur('') }}
+          />
         </label>
       </div>
+
+      {departSeul && (
+        <p className="message message-info">
+          Sans heure de fin, la sortie est notée « en cours » depuis {debut} : vous
+          la terminerez depuis l’accueil, en choisissant l’heure de fin à ce moment-là.
+        </p>
+      )}
+      {erreur && <p className="message message-erreur">{erreur}</p>}
 
       <label className="champ">
         <span>Pause éventuelle (minutes)</span>

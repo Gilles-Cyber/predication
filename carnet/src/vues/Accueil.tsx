@@ -3,9 +3,11 @@ import { useCarnet } from '../donnees/CarnetContext'
 import { Ico } from '../composants/Icones'
 import { Carte, LigneSortie, PastilleDate, Stat, TeteCarte, Vide } from '../composants/Briques'
 import {
-  coursDuMois, joursDistincts, objectifMensuel, personneParId,
-  prochainsRendezVous, serieSemaines, sortiesDuMois, totalMinutes, visitesDuMois,
+  coursDuMois, etatChrono, joursDistincts, objectifMensuel, personneParId,
+  prochainsRendezVous, remiseAZeroChrono, serieSemaines, sortiesDuMois, totalMinutes,
+  visitesDuMois,
 } from '../lib/calculs'
+import type { Profil } from '../lib/types'
 import {
   JOURS_LONGS, MOIS, aujourdhui, duree, heureMaintenant, iso, maj, moisCle, pad, quand,
 } from '../lib/dates'
@@ -36,19 +38,33 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
   return (
     <>
       <BlocChrono
-        chronoDebut={carnet.profil?.chrono_debut ?? null}
+        profil={carnet.profil}
         onDemarrer={() => majProfil({ chrono_debut: new Date().toISOString() })}
+        onPause={() => void majProfil({ chrono_pause_depuis: new Date().toISOString() })}
+        onReprendre={() => {
+          const e = etatChrono(carnet.profil, Date.now())
+          if (!e?.pauseDepuis) return
+          const duree = Math.round((Date.now() - e.pauseDepuis.getTime()) / 1000)
+          void majProfil({ chrono_pause_depuis: null, chrono_pause_secondes: e.pauseTerminee + duree })
+        }}
         onAnnuler={() => {
           if (confirm('Annuler cette sortie sans l’enregistrer ?')) {
-            void majProfil({ chrono_debut: null })
+            void majProfil(remiseAZeroChrono(carnet.profil))
           }
         }}
-        onTerminer={(debut) => {
-          void majProfil({ chrono_debut: null })
+        onTerminer={() => {
+          const e = etatChrono(carnet.profil, Date.now())
+          if (!e) return
+          void majProfil(remiseAZeroChrono(carnet.profil))
+          // Terminée en pause : la sortie s'arrête là où la pause a commencé,
+          // ce qui donne exactement le temps que le compteur affichait.
+          const fin = e.pauseDepuis ?? new Date()
+          const pause = Math.min(600, Math.round(e.pauseTerminee / 60))
           onOuvrirSortie({
-            date: iso(debut),
-            heure_debut: `${pad(debut.getHours())}:${pad(debut.getMinutes())}`,
-            heure_fin: heureMaintenant(),
+            date: iso(e.debut),
+            heure_debut: `${pad(e.debut.getHours())}:${pad(e.debut.getMinutes())}`,
+            heure_fin: `${pad(fin.getHours())}:${pad(fin.getMinutes())}`,
+            ...(pause > 0 ? { pause_minutes: pause } : {}),
           })
         }}
         onSaisirAlaMain={() => onOuvrirSortie({})}
@@ -135,24 +151,29 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
 /* ---------------------------------------------------------------- */
 
 function BlocChrono({
-  chronoDebut, onDemarrer, onAnnuler, onTerminer, onSaisirAlaMain,
+  profil, onDemarrer, onPause, onReprendre, onAnnuler, onTerminer, onSaisirAlaMain,
 }: {
-  chronoDebut: string | null
+  profil: Profil | null
   onDemarrer: () => void
+  onPause: () => void
+  onReprendre: () => void
   onAnnuler: () => void
-  onTerminer: (debut: Date) => void
+  onTerminer: () => void
   onSaisirAlaMain: () => void
 }) {
   const [, retracer] = useState(0)
+  const enCours = Boolean(profil?.chrono_debut)
 
   // Une seconde de battement pendant qu'une sortie est en cours.
   useEffect(() => {
-    if (!chronoDebut) return
+    if (!enCours) return
     const t = window.setInterval(() => retracer((n) => n + 1), 1000)
     return () => window.clearInterval(t)
-  }, [chronoDebut])
+  }, [enCours])
 
-  if (!chronoDebut) {
+  const etat = etatChrono(profil, Date.now())
+
+  if (!etat) {
     return (
       <div className="chrono">
         <div className="chrono-haut">Prêt à partir</div>
@@ -170,25 +191,42 @@ function BlocChrono({
     )
   }
 
-  const debut = new Date(chronoDebut)
-  const secondes = Math.max(0, Math.floor((Date.now() - debut.getTime()) / 1000))
+  const { secondes, enPause, debut, pauseDepuis, pauseTerminee } = etat
   const h = Math.floor(secondes / 3600)
   const m = Math.floor((secondes % 3600) / 60)
   const s = secondes % 60
+  const pauseTotale = pauseTerminee + (pauseDepuis ? Math.floor((Date.now() - pauseDepuis.getTime()) / 1000) : 0)
 
   return (
-    <div className="chrono">
-      <div className="chrono-haut">Sortie en cours</div>
+    <div className={enPause ? 'chrono chrono--pause' : 'chrono'}>
+      <div className="chrono-haut">{enPause ? 'En pause' : 'Sortie en cours'}</div>
       <div className="chrono-valeur">
         {h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`}
       </div>
       <div className="chrono-depuis">
         Commencée à {pad(debut.getHours())}:{pad(debut.getMinutes())}
+        {pauseTotale >= 30 && ` · pauses : ${duree(pauseTotale / 60)}`}
       </div>
       <div className="chrono-boutons">
-        <button className="btn btn-blanc" onClick={() => onTerminer(debut)}>
-          <Ico nom="stop" plein /> Terminer
-        </button>
+        {enPause ? (
+          <>
+            <button className="btn btn-blanc" onClick={onReprendre}>
+              <Ico nom="play" plein /> Reprendre
+            </button>
+            <button className="btn" onClick={onTerminer}>
+              <Ico nom="stop" plein /> Terminer
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="btn btn-blanc" onClick={onTerminer}>
+              <Ico nom="stop" plein /> Terminer
+            </button>
+            <button className="btn" onClick={onPause}>
+              <Ico nom="pause" plein /> Pause
+            </button>
+          </>
+        )}
         <button className="btn" onClick={onAnnuler}>Annuler</button>
       </div>
     </div>

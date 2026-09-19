@@ -275,6 +275,9 @@ main { padding: 0 18px 24px; display: block; }
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+.chrono-pilule--pause .point { animation: none; opacity: .45; }
+.chrono--pause .chrono-valeur { opacity: .75; }
+.chrono-boutons { flex-wrap: wrap; }
 
 /* ---------------- Statistiques ---------------- */
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }

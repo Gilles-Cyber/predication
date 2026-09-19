@@ -79,6 +79,24 @@ comptes) ; il l'indique clairement.
 
 ---
 
+## Le chrono : pause et départ sans fin
+
+- **Pause / Reprendre** sur le chrono de l'accueil : le compteur se fige
+  pendant la pause. En terminant la sortie, le total des pauses est reporté
+  dans le champ « pause » (la durée retenue est celle que le compteur
+  affichait). Terminer *pendant* une pause arrête la sortie là où la pause a
+  commencé.
+- **Départ sans heure de fin** : dans « Saisir à la main », laisser l'heure de
+  fin vide note la sortie « en cours » à l'heure de début choisie. On la
+  termine plus tard depuis l'accueil, en choisissant l'heure de fin.
+
+La pause s'appuie sur deux colonnes du profil : à créer une fois dans
+Supabase avec [`supabase/005_chrono_pause.sql`](supabase/005_chrono_pause.sql)
+(à lancer **avant** de mettre l'application en ligne ; sans elle, seul le
+bouton Pause affiche une erreur, le reste fonctionne).
+
+---
+
 ## Le rôle admin
 
 Un admin voit la liste des comptes inscrits (adresse e-mail, nom, date
