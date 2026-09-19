@@ -10,6 +10,7 @@ import { client } from '../lib/supabase'
 import { ACCENTS, type AccentId } from '../lib/accents'
 import type { CompteAdmin, Personne, Profil, Rapport, Sortie, Visite } from '../lib/types'
 import * as Rappels from '../notifications/rappels'
+import { LIBELLES_ETAT, useRappels } from '../composants/ZoneRappels'
 
 type Props = {
   email: string
@@ -226,39 +227,16 @@ export function Reglages({ email, accent, onChangerAccent }: Props) {
 
 /* ------------------------------------------------------------------ */
 
-const LIBELLES_ETAT: Record<Rappels.EtatRappels, string> = {
-  indisponible: 'Ce navigateur ne permet pas les notifications.',
-  'non-configure': 'Rappels non configurés sur ce déploiement.',
-  refuse: 'Permission refusée — à autoriser dans les réglages du navigateur.',
-  inactif: 'Pas encore activés sur cet appareil.',
-  actif: 'Activés sur cet appareil.',
-}
-
 function CarteRappels() {
   const toast = useToast()
-  const [etat, setEtat] = useState<Rappels.EtatRappels | 'verification'>('verification')
-  const [occupe, setOccupe] = useState(false)
-
-  useEffect(() => { void Rappels.etatActuel().then(setEtat) }, [])
+  const { etat, occupe, erreur, activer, desactiver } = useRappels()
 
   async function basculer() {
-    setOccupe(true)
-    try {
-      if (etat === 'actif') {
-        await Rappels.desactiver()
-        setEtat('inactif')
-        toast('Rappels désactivés sur cet appareil.')
-      } else {
-        const resultat = await Rappels.activer()
-        if (resultat.ok) {
-          setEtat('actif')
-          toast('Rappels activés : vous recevrez une notification avant chaque visite prévue.')
-        } else {
-          toast(resultat.motif)
-        }
-      }
-    } finally {
-      setOccupe(false)
+    if (etat === 'actif') {
+      await desactiver()
+      toast('Rappels désactivés sur cet appareil.')
+    } else if (await activer()) {
+      toast('Rappels activés : vous recevrez une notification avant chaque visite prévue.')
     }
   }
 
@@ -292,6 +270,7 @@ function CarteRappels() {
             <small>{etat === 'verification' ? 'Vérification…' : LIBELLES_ETAT[etat]}</small>
           </span>
         </label>
+        {erreur && <p className="message message-erreur">{erreur}</p>}
       </div>
     </Carte>
   )

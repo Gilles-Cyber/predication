@@ -12,7 +12,8 @@ import { ModalePersonne } from '../modales/ModalePersonne'
 import { ModaleVisite } from '../modales/ModaleVisite'
 import { useToast } from './Toast'
 import { duree, pad } from '../lib/dates'
-import { etatChrono, minutesSortie } from '../lib/calculs'
+import { etatChrono, minutesSortie, remiseAZeroChrono } from '../lib/calculs'
+import { ecrireNotes } from '../lib/notesSortie'
 import { appliquerAccent, ecrireAccent, lireAccent, type AccentId } from '../lib/accents'
 import type { Personne, Visite } from '../lib/types'
 
@@ -189,8 +190,13 @@ export function Application({ email }: { email: string }) {
         nouvelId={nouvelId}
         onFermer={() => setBrouillonSortie(null)}
         onEnregistrer={async (s) => {
+          const depuisChrono = brouillonSortie?.depuisChrono
           setBrouillonSortie(null)
           await enregistrerSortie(s)
+          if (depuisChrono && carnet.profil?.chrono_debut) {
+            ecrireNotes(carnet.profil.id, carnet.profil.chrono_debut, [])
+            void majProfil(remiseAZeroChrono(carnet.profil))
+          }
           toast(`${duree(minutesSortie({ ...s, user_id: '' }))} enregistrées.`)
         }}
         onDemarrer={(debut, pauseMinutes) => {

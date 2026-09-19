@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Modale } from '../composants/Modale'
+import { Ico } from '../composants/Icones'
+import { ZoneRappels } from '../composants/ZoneRappels'
 import { SUJETS_COURANTS } from '../lib/constantes'
 import { aujourdhui } from '../lib/dates'
 import type { Personne, Visite } from '../lib/types'
@@ -123,16 +125,24 @@ function Formulaire({
         />
       </label>
 
-      <div className="grille-2">
-        <label className="champ">
-          <span>Prochaine visite</span>
-          <input type="date" value={prochaine} onChange={(e) => setProchaine(e.target.value)} />
-        </label>
-        <label className="champ">
-          <span>Heure</span>
-          <input type="time" value={prochaineHeure} onChange={(e) => setProchaineHeure(e.target.value)} />
-        </label>
-      </div>
+      <fieldset className="rdv">
+        <legend><Ico nom="cloche" /> Prochain rendez-vous</legend>
+        <p className="note-aide">
+          Quand repassez-vous ? Il apparaîtra dans « À revoir » sur l’accueil, et une
+          notification vous préviendra à l’heure choisie (sans heure : le matin même).
+        </p>
+        <div className="grille-2">
+          <label className="champ">
+            <span>Date</span>
+            <input type="date" value={prochaine} onChange={(e) => setProchaine(e.target.value)} />
+          </label>
+          <label className="champ">
+            <span>Heure</span>
+            <input type="time" value={prochaineHeure} onChange={(e) => setProchaineHeure(e.target.value)} />
+          </label>
+        </div>
+        <ZoneRappels pour="rendez-vous" />
+      </fieldset>
 
       <label className="champ">
         <span>Comment ça s’est passé</span>

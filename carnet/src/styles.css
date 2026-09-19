@@ -279,6 +279,41 @@ main { padding: 0 18px 24px; display: block; }
 .chrono--pause .chrono-valeur { opacity: .75; }
 .chrono-boutons { flex-wrap: wrap; }
 
+/* Rendez-vous et rappels : bien visibles, pas cachés dans les réglages */
+.rdv {
+  margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px;
+  padding: 12px 14px 14px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-doux);
+}
+.rdv legend { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-weight: 600; color: var(--accent-fort); }
+.rdv legend .ico { width: 16px; height: 16px; }
+.rdv .note-aide { margin: 0; }
+.rappel-etat { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.45; }
+.rappel-etat p { margin: 0; }
+.rappel-etat .ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; }
+.rappel-etat--ok { color: var(--accent-fort); display: block; }
+.rappel-etat--indispo { color: var(--texte-2, inherit); display: block; opacity: .9; }
+
+/* Notes prises porte après porte pendant la sortie */
+.chrono-notes { position: relative; z-index: 1; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.2); display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.chrono-notes label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.chrono-notes textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 15px;
+  padding: 10px 12px; border-radius: 10px; color: var(--plein-texte);
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+}
+.chrono-notes textarea::placeholder { color: var(--plein-texte); opacity: .6; }
+.chrono-notes textarea:focus { outline: 2px solid var(--plein-texte); outline-offset: 1px; }
+.chrono-notes .btn:disabled { opacity: .55; cursor: default; }
+.chrono-notes-liste { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.chrono-notes-liste li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.12); font-size: 14px; line-height: 1.4; }
+.chrono-note-heure { font-variant-numeric: tabular-nums; opacity: .8; flex: none; }
+.chrono-note-texte { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chrono-note-x { flex: none; background: none; border: 0; color: inherit; opacity: .7; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.chrono-note-x:hover { opacity: 1; }
+.chrono-notes-aide { margin: 0; font-size: 12.5px; opacity: .8; }
+
 /* ---------------- Statistiques ---------------- */
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
 @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }

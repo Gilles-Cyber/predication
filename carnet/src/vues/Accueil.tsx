@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCarnet } from '../donnees/CarnetContext'
 import { Ico } from '../composants/Icones'
+import { ZoneRappels } from '../composants/ZoneRappels'
 import { Carte, LigneSortie, PastilleDate, Stat, TeteCarte, Vide } from '../composants/Briques'
 import {
   coursDuMois, etatChrono, joursDistincts, objectifMensuel, personneParId,
@@ -8,6 +9,7 @@ import {
   visitesDuMois,
 } from '../lib/calculs'
 import type { Profil } from '../lib/types'
+import { ecrireNotes, heureNote, lireNotes, notesEnTexte } from '../lib/notesSortie'
 import {
   JOURS_LONGS, MOIS, aujourdhui, duree, heureMaintenant, iso, maj, moisCle, pad, quand,
 } from '../lib/dates'
@@ -48,23 +50,29 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
           void majProfil({ chrono_pause_depuis: null, chrono_pause_secondes: e.pauseTerminee + duree })
         }}
         onAnnuler={() => {
-          if (confirm('Annuler cette sortie sans l’enregistrer ?')) {
+          const nb = lireNotes(carnet.profil?.id ?? '', carnet.profil?.chrono_debut ?? null).length
+          const perte = nb > 0 ? ` Vos ${nb} note${nb > 1 ? 's' : ''} de la sortie seront perdues.` : ''
+          if (confirm(`Annuler cette sortie sans l’enregistrer ?${perte}`)) {
             void majProfil(remiseAZeroChrono(carnet.profil))
           }
         }}
         onTerminer={() => {
           const e = etatChrono(carnet.profil, Date.now())
           if (!e) return
-          void majProfil(remiseAZeroChrono(carnet.profil))
           // Terminée en pause : la sortie s'arrête là où la pause a commencé,
           // ce qui donne exactement le temps que le compteur affichait.
           const fin = e.pauseDepuis ?? new Date()
           const pause = Math.min(600, Math.round(e.pauseTerminee / 60))
+          const notes = notesEnTexte(lireNotes(carnet.profil?.id ?? '', carnet.profil?.chrono_debut ?? null))
+          // Le chrono n'est vidé qu'à l'enregistrement (voir Application) :
+          // fermer la fenêtre sans enregistrer ne fait perdre ni temps ni notes.
           onOuvrirSortie({
+            depuisChrono: true,
             date: iso(e.debut),
             heure_debut: `${pad(e.debut.getHours())}:${pad(e.debut.getMinutes())}`,
             heure_fin: `${pad(fin.getHours())}:${pad(fin.getMinutes())}`,
             ...(pause > 0 ? { pause_minutes: pause } : {}),
+            ...(notes ? { note: notes } : {}),
           })
         }}
         onSaisirAlaMain={() => onOuvrirSortie({})}
@@ -88,6 +96,9 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal }: Pr
 
       <Carte>
         <TeteCarte icone="cloche" titre="À revoir" />
+        <div style={{ padding: '0 18px 14px' }}>
+          <ZoneRappels pour="accueil" />
+        </div>
         {rdv.length === 0 ? (
           <Vide
             icone="cloche"
@@ -162,7 +173,27 @@ function BlocChrono({
   onSaisirAlaMain: () => void
 }) {
   const [, retracer] = useState(0)
+  const [brouillon, setBrouillon] = useState('')
   const enCours = Boolean(profil?.chrono_debut)
+  const userId = profil?.id ?? ''
+  const sortieCle = profil?.chrono_debut ?? null
+  // La source de vérité est le stockage de l'appareil : on relit à chaque
+  // affichage (petit, local) plutôt que de risquer un état périmé.
+  const notes = lireNotes(userId, sortieCle)
+
+  function ajouterNote() {
+    const texte = brouillon.trim()
+    if (!texte || !sortieCle) return
+    ecrireNotes(userId, sortieCle, [...notes, { t: Date.now(), texte }])
+    setBrouillon('')
+    retracer((n) => n + 1)
+  }
+
+  function retirerNote(t: number) {
+    if (!sortieCle) return
+    ecrireNotes(userId, sortieCle, notes.filter((n) => n.t !== t))
+    retracer((n) => n + 1)
+  }
 
   // Une seconde de battement pendant qu'une sortie est en cours.
   useEffect(() => {
@@ -228,6 +259,38 @@ function BlocChrono({
           </>
         )}
         <button className="btn" onClick={onAnnuler}>Annuler</button>
+      </div>
+
+      <div className="chrono-notes">
+        <label htmlFor="note-rapide">Noter à cette porte</label>
+        <textarea
+          id="note-rapide" rows={2} value={brouillon}
+          placeholder="Nom, adresse, ce qui a été dit, quand repasser…"
+          onChange={(e) => setBrouillon(e.target.value)}
+        />
+        <button className="btn btn-blanc btn-sm" onClick={ajouterNote} disabled={!brouillon.trim()}>
+          <Ico nom="plus" /> Ajouter la note
+        </button>
+
+        {notes.length > 0 && (
+          <>
+            <ul className="chrono-notes-liste">
+              {[...notes].reverse().map((n) => (
+                <li key={n.t}>
+                  <span className="chrono-note-heure">{heureNote(n)}</span>
+                  <span className="chrono-note-texte">{n.texte}</span>
+                  <button className="chrono-note-x" aria-label="Retirer cette note" onClick={() => retirerNote(n.t)}>
+                    &times;
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="chrono-notes-aide">
+              À la fin, ces {notes.length} note{notes.length > 1 ? 's' : ''} seront reprises
+              dans la note de la sortie.
+            </p>
+          </>
+        )}
       </div>
     </div>
   )

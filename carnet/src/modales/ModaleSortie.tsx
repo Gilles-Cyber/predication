@@ -5,6 +5,9 @@ import { aujourdhui, duree, minutesEntre } from '../lib/dates'
 import type { Sortie } from '../lib/types'
 
 export type BrouillonSortie = {
+  /** Vient du bouton « Terminer » du chrono : le chrono ne sera vidé que
+   *  si la sortie est enregistrée, pas si la fenêtre est simplement fermée. */
+  depuisChrono?: boolean
   id?: string
   date?: string
   heure_debut?: string

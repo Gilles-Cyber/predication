@@ -90,6 +90,13 @@ comptes) ; il l'indique clairement.
   fin vide note la sortie « en cours » à l'heure de début choisie. On la
   termine plus tard depuis l'accueil, en choisissant l'heure de fin.
 
+- **Notes prises porte après porte** : pendant une sortie, la zone « Noter à
+  cette porte » du chrono garde chaque note avec son heure. En terminant, elles
+  sont reprises, dans l'ordre, dans la note de la sortie. Elles restent sur
+  l'appareil (donc utilisables sans réseau) et sont rattachées à la sortie en
+  cours. Fermer la fenêtre de fin sans enregistrer ne vide ni le chrono ni les
+  notes.
+
 La pause s'appuie sur deux colonnes du profil : à créer une fois dans
 Supabase avec [`supabase/005_chrono_pause.sql`](supabase/005_chrono_pause.sql)
 (à lancer **avant** de mettre l'application en ligne ; sans elle, seul le
@@ -127,6 +134,13 @@ rien n'est envoyé tant que ce n'est pas activé.
 C'est la pièce la plus lourde à mettre en place, parce que la notification
 doit partir même quand personne n'a l'application ouverte — il faut donc un
 petit programme séparé, hébergé par Supabase, réveillé toutes les 5 minutes.
+
+**Où on l'active :** le rappel se règle dans la fenêtre « Noter une visite »,
+section **Prochain rendez-vous** (date, heure), qui montre aussi l'état des
+rappels sur l'appareil avec un bouton « Activer les rappels ». L'accueil
+(carte « À revoir ») et Réglages affichent le même état. Tant que la clé
+`VITE_VAPID_PUBLIC_KEY` n'est pas fournie au déploiement (voir plus bas), ces
+écrans le disent clairement au lieu de proposer un rappel qui ne partira pas.
 
 **Comment ça marche :** le navigateur crée un « abonnement » push (une adresse
 à laquelle on peut lui envoyer des messages chiffrés, même hors ligne) et le
