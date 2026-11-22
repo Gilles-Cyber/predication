@@ -1,8 +1,10 @@
 /** Tous les calculs du carnet. Fonctions pures : elles prennent les
  *  données et rendent un résultat, sans toucher au réseau ni à l'écran. */
 
-import { SERVICES } from './constantes'
-import { anneeService, aujourdhui, joursDecales, lundiDeLaSemaine, minutesEntre, moisCle } from './dates'
+import { DELAI_RELANCE_JOURS, SERVICES } from './constantes'
+import {
+  anneeService, aujourdhui, hhmm, joursDecales, joursEntre, lundiDeLaSemaine, minutesEntre, moisCle,
+} from './dates'
 import type { Carnet, Personne, Profil, Sortie, Visite } from './types'
 
 /** Où en est la sortie en cours. Le temps compté est celui que le chrono
@@ -99,6 +101,92 @@ export function prochainsRendezVous(carnet: Carnet): Visite[] {
   return [...parPersonne.values()]
     .filter((v) => personneParId(carnet, v.personne_id))
     .sort((a, b) => a.prochaine_visite!.localeCompare(b.prochaine_visite!))
+}
+
+/** Pourquoi on propose de revoir cette personne, du plus urgent au moins urgent. */
+export type RaisonRevoir = 'rdv-aujourdhui' | 'rdv-manque' | 'relance' | 'sans-visite'
+
+export type SuggestionRevoir = {
+  personne: Personne
+  raison: RaisonRevoir
+  /** Dernière visite notée : de quoi reprendre la conversation où elle s'est arrêtée. */
+  visite: Visite | null
+  /** Jours de retard sur le rendez-vous, ou depuis la dernière visite. */
+  jours: number
+  /** Heure du rendez-vous du jour, quand elle est précisée. */
+  heure: string | null
+  /** Pour départager les relances : le retard rapporté au délai de son statut. */
+  retard: number
+}
+
+const ORDRE_RAISONS: RaisonRevoir[] = ['rdv-aujourdhui', 'rdv-manque', 'relance', 'sans-visite']
+
+/** Qui revoir aujourd'hui (`auj`, « AAAA-MM-JJ ») : les rendez-vous du jour, ceux
+ *  qui ont été manqués, puis les personnes sans nouvelles depuis trop longtemps.
+ *  Une personne qui a un rendez-vous à venir n'est jamais relancée : elle a déjà
+ *  sa date. Les personnes « en pause » ne sont jamais proposées. */
+export function aRevoirAujourdhui(carnet: Carnet, auj: string): SuggestionRevoir[] {
+  const visitesParPersonne = new Map<string, Visite[]>()
+  for (const v of carnet.visites) {
+    const liste = visitesParPersonne.get(v.personne_id)
+    if (liste) liste.push(v)
+    else visitesParPersonne.set(v.personne_id, [v])
+  }
+
+  const suggestions: SuggestionRevoir[] = []
+
+  for (const personne of carnet.personnes) {
+    if (personne.statut === 'pause') continue
+
+    const visites = (visitesParPersonne.get(personne.id) ?? [])
+      .sort((a, b) => b.date.localeCompare(a.date))
+    const derniere = visites[0] ?? null
+
+    const aVenir = visites.filter((v) => v.prochaine_visite && v.prochaine_visite >= auj)
+    if (aVenir.length > 0) {
+      const proche = aVenir.reduce((a, b) => (b.prochaine_visite! < a.prochaine_visite! ? b : a))
+      if (proche.prochaine_visite === auj) {
+        suggestions.push({
+          personne, raison: 'rdv-aujourdhui', visite: derniere, jours: 0,
+          heure: hhmm(proche.prochaine_heure) || null, retard: 0,
+        })
+      }
+      continue
+    }
+
+    if (!derniere) {
+      suggestions.push({ personne, raison: 'sans-visite', visite: null, jours: 0, heure: null, retard: 0 })
+      continue
+    }
+
+    // La dernière visite avait fixé un rendez-vous dont la date est passée
+    // (les rendez-vous à venir ont été traités plus haut) : il a été manqué.
+    if (derniere.prochaine_visite) {
+      suggestions.push({
+        personne, raison: 'rdv-manque', visite: derniere,
+        jours: joursEntre(derniere.prochaine_visite, auj), heure: null, retard: 0,
+      })
+      continue
+    }
+
+    const delai = DELAI_RELANCE_JOURS[personne.statut] ?? DELAI_RELANCE_JOURS.rencontre
+    const depuis = joursEntre(derniere.date, auj)
+    if (depuis >= delai) {
+      suggestions.push({
+        personne, raison: 'relance', visite: derniere, jours: depuis, heure: null, retard: depuis / delai,
+      })
+    }
+  }
+
+  return suggestions.sort((a, b) => {
+    if (a.raison !== b.raison) return ORDRE_RAISONS.indexOf(a.raison) - ORDRE_RAISONS.indexOf(b.raison)
+    switch (a.raison) {
+      case 'rdv-aujourdhui': return (a.heure ?? '99:99').localeCompare(b.heure ?? '99:99')
+      case 'rdv-manque': return a.jours - b.jours      // le plus récent d'abord : il est encore chaud
+      case 'relance': return b.retard - a.retard
+      default: return a.personne.nom.localeCompare(b.personne.nom, 'fr')
+    }
+  })
 }
 
 export function objectifMensuel(profil: Profil | null): number {

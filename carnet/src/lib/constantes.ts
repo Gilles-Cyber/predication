@@ -27,6 +27,15 @@ export const STATUTS = {
 
 export type StatutId = keyof typeof STATUTS
 
+/** Au bout de combien de jours sans nouvelles on propose de revoir quelqu'un.
+ *  Un cours se dirige en principe chaque semaine ; une simple rencontre peut
+ *  attendre plus longtemps avant de refroidir. « En pause » n'est jamais relancé. */
+export const DELAI_RELANCE_JOURS: Record<Exclude<StatutId, 'pause'>, number> = {
+  cours: 8,
+  visite: 14,
+  rencontre: 21,
+}
+
 export const SERVICES = {
   proclamateur: { nom: 'Proclamateur', objectif: 0 },
   auxiliaire: { nom: 'Pionnier auxiliaire', objectif: 30 },

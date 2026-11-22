@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCarnet } from '../donnees/CarnetContext'
 import { Ico } from '../composants/Icones'
 import { ZoneRappels } from '../composants/ZoneRappels'
+import { CarteAujourdhui } from '../composants/CarteAujourdhui'
 import { InvitationInstallation } from '../composants/Installation'
 import { Carte, LigneSortie, PastilleDate, Stat, TeteCarte, Vide } from '../composants/Briques'
 import {
@@ -32,7 +33,8 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal, onNo
   const jours = joursDistincts(duMois)
   const cours = coursDuMois(carnet, cle)
   const objectif = objectifMensuel(carnet.profil)
-  const rdv = prochainsRendezVous(carnet).slice(0, 5)
+  // Ceux du jour sont déjà sur la carte « Aujourd'hui » juste au-dessus.
+  const rdv = prochainsRendezVous(carnet).filter((v) => v.prochaine_visite! > aujourdhui()).slice(0, 5)
   const serie = serieSemaines(carnet)
 
   const dernieres = [...carnet.sorties]
@@ -84,6 +86,8 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal, onNo
         onNouvellePersonne={onNouvellePersonne}
       />
 
+      <CarteAujourdhui onOuvrirPersonne={onOuvrirPersonne} />
+
       {serie > 0 && (
         <div className="badge-serie">
           <Ico nom="flamme" plein />
@@ -101,14 +105,14 @@ export function Accueil({ onOuvrirSortie, onOuvrirPersonne, onAllerJournal, onNo
       </div>
 
       <Carte>
-        <TeteCarte icone="cloche" titre="À revoir" />
+        <TeteCarte icone="cloche" titre="Prochains rendez-vous" />
         <div style={{ padding: '0 18px 14px' }}>
           <ZoneRappels pour="accueil" />
         </div>
         {rdv.length === 0 ? (
           <Vide
             icone="cloche"
-            titre="Aucune visite prévue."
+            titre="Aucun rendez-vous à venir."
             sous="Quand vous notez une visite, indiquez la date du prochain passage : elle apparaîtra ici."
           />
         ) : (

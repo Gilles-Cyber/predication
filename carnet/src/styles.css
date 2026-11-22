@@ -412,6 +412,24 @@ main { padding: 0 18px 24px; display: block; }
 .ligne-fin { margin-left: auto; text-align: right; font-size: 13px; color: var(--encre-doux); flex: none; }
 .ligne-fin strong { display: block; font-size: 14.5px; color: var(--encre); font-variant-numeric: tabular-nums; }
 
+/* Carte « Aujourd'hui » : la ligne cliquable, puis ses actions (appeler, plus tard).
+ * Les actions sont hors du bouton : un lien ne peut pas vivre dans un bouton. */
+.revoir { border-top: 1px solid var(--trait); }
+.revoir:first-child { border-top: 0; }
+.revoir .ligne { border-top: 0; padding-bottom: 9px; }
+.revoir-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 13px 73px; }
+.revoir-note {
+  padding: 11px 18px; border-top: 1px solid var(--trait);
+  font-size: 13px; color: var(--encre-doux);
+}
+.lien-discret {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--accent); font: inherit; font-weight: 600;
+}
+.lien-discret:hover { text-decoration: underline; }
+.carte-tete-date { font-size: 13px; color: var(--encre-doux); }
+a.btn { text-decoration: none; }
+
 .vide { padding: 34px 20px; text-align: center; color: var(--encre-doux); font-size: 14px; }
 .vide .ico { width: 30px; height: 30px; opacity: .4; margin-bottom: 8px; }
 .vide p + p { margin-top: 5px; font-size: 13px; }

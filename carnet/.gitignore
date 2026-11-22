@@ -28,3 +28,5 @@ dist-ssr
 
 # Clés VAPID (notifications push) — jamais dans le dépôt
 supabase/vapid-cles.local.txt
+.outils
+supabase/tache-planifiee.local.sql

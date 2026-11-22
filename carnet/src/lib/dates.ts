@@ -98,6 +98,22 @@ export function joursAvant(dateIso: string): number {
   return Math.round((cible - base) / 86_400_000)
 }
 
+/** Jours entiers de `de` à `a` (positif si `a` est plus tard). */
+export function joursEntre(de: string, a: string): number {
+  const debut = new Date(`${de}T12:00:00`).getTime()
+  const fin = new Date(`${a}T12:00:00`).getTime()
+  return Math.round((fin - debut) / 86_400_000)
+}
+
+/** « hier », « il y a 5 jours », « il y a 3 semaines », « il y a 2 mois ». */
+export function ilYa(jours: number): string {
+  if (jours <= 0) return "aujourd'hui"
+  if (jours === 1) return 'hier'
+  if (jours < 14) return `il y a ${jours} jours`
+  if (jours < 60) return `il y a ${Math.round(jours / 7)} semaines`
+  return `il y a ${Math.round(jours / 30)} mois`
+}
+
 export function quand(dateIso: string): string {
   const j = joursAvant(dateIso)
   if (j === 0) return "aujourd'hui"
